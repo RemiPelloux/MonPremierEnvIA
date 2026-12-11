@@ -28,7 +28,7 @@ Ensuite, ces commandes sont disponibles :
 
 | Commande | Ce qu'elle fait |
 |---|---|
-| `mon-env-ia` | relance l'installation et répare ce qui manque |
+| `mon-env-ia` | prend la dernière version du kit, puis répare ce qui manque |
 | `mon-env-ia --check` | fait le bilan sans rien modifier |
 | `mon-env-ia --dry-run` | montre ce qui serait fait |
 | `nouveau-projet mon-site` | crée `~/orca/projects/mon-site`, le dépôt git, un dépôt GitHub privé, et l'ajoute dans Orca (`--public` ou `--local` en option) |
@@ -57,7 +57,8 @@ Ensuite, ces commandes sont disponibles :
   un runner macOS pour le vérifier.
 - **`gum` pour le TUI**, avec repli en couleurs ANSI tant que Homebrew n'est pas là.
 - **Pas de `git clone` au démarrage** : sur un Mac neuf, `git` déclenche l'installation des outils Xcode.
-  `install.sh` télécharge l'archive du dépôt avec `curl` dans `~/.mon-env-ia`.
+  `install.sh` télécharge l'archive du dépôt avec `curl` dans `~/.mon-env-ia`. `mon-env-ia` repasse par
+  `install.sh` à chaque lancement : un correctif publié arrive sans retaper la commande `curl`.
 - **Le `CLAUDE.md` existant est respecté** : seul le bloc entre les marqueurs `mon-env-ia` est remplacé.
   L'ancien fichier est copié en `CLAUDE.md.bak-<date>` seulement s'il change, un lien symbolique reste un
   lien, et un bloc aux marqueurs abîmés est laissé tel quel avec un message.

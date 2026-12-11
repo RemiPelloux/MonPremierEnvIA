@@ -24,7 +24,7 @@ Plus : les [skills](skills.md), les [Pelloux guidelines](pelloux.md) et tes cons
 | Commande | Effet |
 |---|---|
 | `mon-env-ia --check` | fait le bilan sans rien changer |
-| `mon-env-ia` | relance l'installation et répare ce qui manque |
+| `mon-env-ia` | prend la dernière version du kit, puis répare ce qui manque |
 | `nouveau-projet mon-site` | crée un projet, son dépôt GitHub privé, et l'ajoute dans Orca |
 | `nouveau-projet mon-site --local` | pareil, sans GitHub |
 

@@ -32,6 +32,26 @@ for arg in "$@"; do
 done
 export DRY_RUN ASSUME_YES
 
+# « mon-env-ia » repart toujours de la dernière version du kit : un correctif publié
+# arrive sans repasser par la commande curl. install.sh met MON_ENV_FRESH=1.
+update_kit() {
+  if [ "${MON_ENV_FRESH:-0}" = 1 ] || [ "$DRY_RUN" = 1 ]; then return 0; fi
+  [ "$KIT_DIR" = "$(cd -P "$KIT_HOME" 2>/dev/null && pwd)" ] || return 0 # copie de travail : on n'y touche pas
+  local script
+  script="$(curl -fsSL --max-time 20 "$KIT_INSTALLER" 2>/dev/null)"
+  case "$script" in
+    '#!/bin/bash'*) ;; # une page de wifi d'hôtel n'est pas notre script
+    *) script="" ;;
+  esac
+  if [ -z "$script" ]; then
+    ui_warn "Kit pas mis à jour (pas de connexion ?) : je continue avec la version déjà là."
+    return 0
+  fi
+  export MON_ENV_FRESH=1
+  exec /bin/bash -c "$script" install.sh "$@"
+}
+update_kit "$@"
+
 STEPS="step_homebrew|Homebrew, le gestionnaire d'outils
 step_gum|L'affichage de l'installeur
 step_cli_tools|Outils de base : git, GitHub CLI, Node.js

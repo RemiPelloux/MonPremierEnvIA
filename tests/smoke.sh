@@ -24,6 +24,13 @@ for f in install.sh setup.sh lib/*.sh bin/nouveau-projet tests/smoke.sh; do
   check "$f" "'$SH' -n '$f'"
 done
 
+# mon-env-ia relance install.sh pour prendre la dernière version, une seule fois.
+printf '#!/bin/bash\necho "MAJ $*"\n' >"$TMP/fake-install.sh"
+out="$(MON_ENV_DIR="$PWD" MON_ENV_INSTALLER="file://$TMP/fake-install.sh" ALLOW_NON_MAC=1 NO_GUM=1 LOG_FILE="$TMP/log" "$SH" setup.sh --check 2>&1)"
+case "$out" in "MAJ --check") pass "mon-env-ia se met à jour avant de démarrer" ;; *) fail "mise à jour du kit : $out" ;; esac
+out="$(MON_ENV_FRESH=1 MON_ENV_DIR="$PWD" MON_ENV_INSTALLER="file://$TMP/fake-install.sh" ALLOW_NON_MAC=1 NO_GUM=1 LOG_FILE="$TMP/log" "$SH" setup.sh --check 2>&1)"
+case "$out" in *MAJ*) fail "le kit se retélécharge en boucle" ;; *) pass "pas de deuxième téléchargement" ;; esac
+
 # bash 3.2 de macOS lit « $titre… » comme la variable « titre… » : il faut ${titre}….
 if LC_ALL=C grep -nE '\$[A-Za-z_][A-Za-z0-9_]*[^ -~]' install.sh setup.sh lib/*.sh bin/nouveau-projet; then
   fail "variable collée à un caractère non ASCII (écrire \${nom})"
@@ -57,6 +64,10 @@ printf 'Notes\n<!-- mon-env-ia:start -->\nancien bloc sans fin\nNotes après\n' 
 cp "$md" "$TMP/broken"
 check "marqueur de fin absent : refus" "! lib step_claude_config"
 check "marqueur de fin absent : fichier intact" "cmp -s '$md' '$TMP/broken'"
+printf 'Avant\n<!-- mon-env-ia:end -->\nmilieu\n<!-- mon-env-ia:start -->\nfin\n' >"$md"
+cp "$md" "$TMP/broken"
+check "marqueurs inversés : refus" "! lib step_claude_config"
+check "marqueurs inversés : fichier intact" "cmp -s '$md' '$TMP/broken'"
 printf 'Lien\n' >"$TMP/dotfile.md"; rm -f "$md"; ln -s "$TMP/dotfile.md" "$md"
 lib step_claude_config >/dev/null
 check "lien symbolique conservé" "[ -L '$md' ] && grep -q 'mon-env-ia:start' '$TMP/dotfile.md'"
@@ -75,6 +86,8 @@ np() { PROJECTS_DIR="$TMP/p" PATH="/usr/bin:/bin" "$SH" bin/nouveau-projet "$@";
 check "refuse un nom invalide" "! np Mon_Site --local"
 check "crée un projet local" "np demo --local && git -C '$TMP/p/demo' log --oneline | grep -q initial"
 check "refuse un projet existant" "! np demo --local"
+check "sans identité git : refus, sans dossier à moitié créé" \
+  "! GIT_CONFIG_GLOBAL=/dev/null np vide --local 2>/dev/null && [ ! -e '$TMP/p/vide' ]"
 
 echo
 [ "$FAILS" = 0 ] && echo "Tout passe." || echo "$FAILS échec(s)."

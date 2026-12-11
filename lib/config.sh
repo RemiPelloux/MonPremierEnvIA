@@ -2,6 +2,8 @@
 # Réglages partagés par tous les scripts. Bash 3.2 (celui de macOS) : pas de tableaux associatifs.
 
 GUIDE_URL="https://remipelloux.github.io/MonPremierEnvIA/"
+KIT_INSTALLER="${MON_ENV_INSTALLER:-https://raw.githubusercontent.com/RemiPelloux/MonPremierEnvIA/main/install.sh}"
+KIT_HOME="${MON_ENV_DIR:-$HOME/.mon-env-ia}"   # la copie du kit installée par install.sh
 
 MIN_MACOS="13.4"          # minimum demandé par Orca
 MIN_FREE_GB=10
