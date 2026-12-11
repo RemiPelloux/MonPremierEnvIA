@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Le carnet de bord de Marine : Orca et Claude Code</title>
-  <meta name="description" content="Installer Orca et Claude Code sur un Mac en une commande, puis apprendre à s'en servir, étape par étape.">
+  <meta name="description" content="Installer Orca et Claude Code sur un Mac en une commande, puis apprendre à s'en servir avec l'interface d'Orca, étape par étape.">
   <link rel="icon" href="orca.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,306 +14,443 @@
 </head>
 <body>
 
-<header>
-  <div class="hero">
-    <div class="hero-inner">
-      <h1>Ton Mac prêt à coder avec Claude, en une commande.</h1>
-      <p>Orca, Claude Code, GitHub et une sélection de skills. Ouvre l'app Terminal
-        (<kbd>⌘</kbd> + <kbd>Espace</kbd>, tape « Terminal »), colle cette ligne et appuie sur Entrée.</p>
-      <div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/RemiPelloux/MonPremierEnvIA/main/install.sh | bash</code></pre></div>
-      <p class="after">Ensuite, descends palier par palier. Coche chaque étape quand elle est faite :
-        ta progression reste enregistrée dans ce navigateur.</p>
-    </div>
+<header class="hero">
+  <div class="hero-inner">
+    <h1>Ton Mac prêt à coder avec Claude, en une commande.</h1>
+    <p class="hero-lead">Orca, Claude Code, GitHub et une sélection de skills. Ouvre l'app Terminal
+      (<kbd>⌘</kbd> <kbd>Espace</kbd>, tape « Terminal »), colle cette ligne et appuie sur Entrée.</p>
+    <div class="cmd"><pre><code>curl -fsSL https://raw.githubusercontent.com/RemiPelloux/MonPremierEnvIA/main/install.sh | bash</code></pre></div>
+    <p class="hero-after">C'est la seule fois où tu as besoin du Terminal. Ensuite tout se passe dans Orca,
+      à la souris. Chaque étape du guide a sa liste de choses à faire : coche-les au fur et à mesure,
+      ta progression reste enregistrée dans ce navigateur.</p>
   </div>
 </header>
 
 <div class="layout">
   <nav class="gauge" aria-label="Étapes du guide">
     <div class="gauge-inner">
-      <p class="gauge-status" id="gauge-status" aria-live="polite">0 étape faite</p>
+      <p class="gauge-status" id="gauge-status" aria-live="polite"></p>
       <div class="gauge-bar" aria-hidden="true"><span id="gauge-bar"></span></div>
       <div class="rail" aria-hidden="true"><div class="rail-fill" id="rail-fill"></div></div>
       <svg class="marker" id="marker" viewBox="0 0 64 30" aria-hidden="true"><path fill="#0f2b3a" d="M8 18 C14 9 32 7 47 11 C55 13 61 16 62 19 C57 23 42 26 25 25 C16 24 11 22 8 18 Z"/><path fill="#0f2b3a" d="M31 11 L33 1 L39 10 Z"/><path fill="#0f2b3a" d="M10 18 L1 11 L5 18 L1 25 Z"/><ellipse fill="#f6faf8" cx="50" cy="14.5" rx="4" ry="1.7"/><path fill="#f6faf8" d="M27 23 C37 24 50 22 58 19 C50 22.5 38 24.5 27 23 Z"/></svg>
       <ol class="gauge-list" id="gauge-list"></ol>
-      <button class="reset" id="reset" type="button">Tout décocher</button>
+      <div class="gauge-actions">
+        <button class="link-btn" id="resume" type="button">Reprendre<span class="long"> où j'en étais</span></button>
+        <button class="link-btn quiet" id="reset" type="button">Tout décocher</button>
+      </div>
     </div>
   </nav>
 
   <main>
+    <!-- 0 m ---------------------------------------------------------------->
     <section class="chapter" id="installer" data-short="Installer" data-depth="0">
       <p class="depth-label">0 m</p>
       <h2>Lancer l'installation</h2>
-      <p class="lead">La commande du haut de la page installe tout, dans le bon ordre. Compte 10 à 20 minutes.</p>
-      <p>Voici ce qu'elle fait, dans l'ordre :</p>
-      <ul>
-        <li>elle vérifie ton Mac : macOS 13.4 ou plus récent, 10 Go libres, une connexion internet ;</li>
-        <li>elle installe Homebrew, l'outil qui installe les autres outils, puis git, GitHub CLI et Node.js ;</li>
-        <li>elle installe Orca et Claude Code ;</li>
-        <li>elle te demande ton nom et ton e-mail pour git, puis te connecte à GitHub ;</li>
-        <li>elle ajoute à Claude les skills et les Pelloux guidelines ;</li>
-        <li>elle crée deux commandes pour toi : <code>nouveau-projet</code> et <code>mon-env-ia</code>.</li>
+      <p class="lead">La commande du haut de la page installe tout dans le bon ordre. Compte 10 à 20 minutes.</p>
+      <p>L'installeur vérifie d'abord ton Mac (macOS 13.4 ou plus récent, de la place, internet), puis :</p>
+      <ul class="plain">
+        <li>installe Homebrew, puis git, GitHub CLI et Node.js ;</li>
+        <li>installe Orca et Claude Code ;</li>
+        <li>te demande ton nom et ton e-mail pour git, puis te connecte à GitHub ;</li>
+        <li>ajoute à Claude ses skills et les Pelloux guidelines.</li>
       </ul>
       <div class="aside">
-        <p><strong>Ton mot de passe Mac sera demandé une fois.</strong> Quand tu le tapes, rien ne s'affiche
-          à l'écran. C'est normal : tape-le et appuie sur Entrée. Si une fenêtre propose d'installer les
-          « outils de ligne de commande Xcode », accepte.</p>
+        <p><strong>Ton mot de passe Mac sera demandé une fois.</strong> Quand tu le tapes, rien ne s'affiche :
+          c'est normal, tape-le puis Entrée.</p>
+        <p><strong>Pour GitHub,</strong> appuie sur Entrée à la question « Authenticate Git », copie le code à
+          8 caractères, puis colle-le dans le navigateur qui s'ouvre.</p>
       </div>
-      <p>Une étape a échoué ? Relance la même commande. Ce qui est déjà installé est gardé, seul ce qui
-        manque est refait. Le détail de chaque opération est noté dans <code>~/.mon-env-ia.log</code>.</p>
-      <label class="done"><input type="checkbox"> C'est fait</label>
+      <p>À la fin, un bilan liste ce qui est en place. S'il reste une ligne rouge, relance la même commande :
+        ce qui est déjà installé est gardé.</p>
+      <div class="todo">
+        <p class="todo-head"><span>À faire</span><span class="todo-count"></span></p>
+        <ul>
+          <li><label><input type="checkbox" data-id="install-run"><span>Coller la commande dans le Terminal et la laisser finir</span></label></li>
+          <li><label><input type="checkbox" data-id="install-github"><span>Connecter mon compte GitHub quand c'est demandé</span></label></li>
+          <li><label><input type="checkbox" data-id="install-green"><span>Le bilan final est tout vert</span></label></li>
+        </ul>
+      </div>
     </section>
 
+    <!-- −5 m --------------------------------------------------------------->
     <section class="chapter" id="orca" data-short="Ouvrir Orca" data-depth="5">
       <p class="depth-label">−5 m</p>
       <h2>Ouvrir Orca</h2>
-      <p class="lead">Orca est l'application dans laquelle tu vas travailler. Pour chaque tâche, elle te donne
-        une copie du projet, un terminal où tourne Claude, et un navigateur pour voir le résultat.</p>
-      <h3>Premier lancement</h3>
-      <ol>
-        <li>Ouvre <strong>Applications</strong> puis <strong>Orca</strong>. macOS demande si tu veux vraiment
-          l'ouvrir : clique sur <strong>Ouvrir</strong>.</li>
-        <li>Orca demande l'accès à ton dossier personnel. Accepte, sinon il ne verra pas tes projets.</li>
-        <li>Il propose d'importer tes réglages Claude (<code>~/.claude</code>). Accepte : c'est là que
-          l'installeur a mis les skills et les consignes.</li>
+      <p class="lead">Orca est l'application dans laquelle tu vas travailler. Chaque tâche y a sa copie du
+        projet, son Claude et son navigateur.</p>
+      <p>Ouvre <strong>Applications</strong> puis <strong>Orca</strong>. Si macOS demande confirmation, clique
+        sur <strong>Ouvrir</strong>. Orca te pose alors quatre questions.</p>
+      <figure class="shot">
+        <button class="zoom" type="button" aria-label="Agrandir la capture"><img src="img/orca-bienvenue.webp" width="1100" height="624" loading="lazy" alt="Premier écran d'Orca : choix de l'agent par défaut, Claude est sélectionné, et la case « Yolo / Dangerously skip permissions » en bas."></button>
+        <figcaption>Le premier écran : Claude est déjà choisi. Décoche la case du bas avant de continuer.</figcaption>
+      </figure>
+      <ol class="steps">
+        <li><strong>Agent par défaut :</strong> garde <strong>Claude</strong>. Décoche
+          <strong>Yolo / Dangerously skip permissions</strong> : avec cette case, Claude agirait sans te
+          demander la permission. Au début, tu veux voir ce qu'il fait.</li>
+        <li><strong>Apparence :</strong> clair, sombre ou comme le système, au choix.</li>
+        <li><strong>GitHub :</strong> l'installeur s'en est occupé, clique sur <strong>Continue</strong>.</li>
+        <li><strong>Notifications :</strong> Orca te prévient quand Claude a fini ou a besoin de toi. Termine
+          avec <strong>Add your first project</strong>.</li>
       </ol>
-      <h3>Activer la commande <code>orca</code></h3>
-      <p>Dans Orca, va dans <strong>Settings → General → Orca CLI</strong> et active-la. Grâce à elle,
-        <code>nouveau-projet</code> ajoute tes projets dans Orca tout seul, et Claude peut piloter Orca
-        pour toi.</p>
-      <label class="done"><input type="checkbox"> C'est fait</label>
+      <div class="todo">
+        <p class="todo-head"><span>À faire</span><span class="todo-count"></span></p>
+        <ul>
+          <li><label><input type="checkbox" data-id="orca-open"><span>Ouvrir Orca depuis Applications</span></label></li>
+          <li><label><input type="checkbox" data-id="orca-yolo"><span>Garder Claude et décocher « Yolo »</span></label></li>
+          <li><label><input type="checkbox" data-id="orca-done"><span>Terminer les quatre écrans d'accueil</span></label></li>
+        </ul>
+      </div>
     </section>
 
-    <section class="chapter" id="claude" data-short="Connecter Claude" data-depth="10">
+    <!-- −10 m -------------------------------------------------------------->
+    <section class="chapter" id="projet" data-short="Créer un projet" data-depth="10">
       <p class="depth-label">−10 m</p>
-      <h2>Connecter Claude</h2>
-      <p class="lead">Claude Code a besoin de ton compte Claude (abonnement Pro ou Max).</p>
-      <ol>
-        <li>Dans Orca, ouvre un terminal et tape :</li>
-      </ol>
-      <div class="cmd"><pre><code>claude</code></pre></div>
-      <ol start="2">
-        <li>Choisis un thème avec les flèches, puis Entrée.</li>
-        <li>Choisis la connexion avec ton compte Claude. Le navigateur s'ouvre : valide, puis reviens au terminal.</li>
-        <li>Claude demande s'il peut faire confiance au dossier. Réponds oui si c'est ton projet.</li>
-      </ol>
-      <p>Tu peux quitter Claude à tout moment avec <kbd>Ctrl</kbd> + <kbd>C</kbd> deux fois, ou en tapant
-        <code>/exit</code>.</p>
-      <label class="done"><input type="checkbox"> C'est fait</label>
-    </section>
-
-    <section class="chapter" id="projet" data-short="Créer un projet" data-depth="15">
-      <p class="depth-label">−15 m</p>
       <h2>Créer un projet</h2>
-      <p class="lead">Un projet, c'est un dossier suivi par git. Tes projets vont dans <code>~/orca/projects</code>.</p>
-      <h3>Le plus rapide</h3>
-      <div class="cmd"><pre><code>nouveau-projet mon-site</code></pre></div>
-      <p>Cette commande crée le dossier, le dépôt git, un dépôt GitHub privé, et ajoute le projet dans
-        Orca. Le nom s'écrit en minuscules, avec des chiffres et des tirets si besoin.</p>
-      <ul>
-        <li><code>nouveau-projet mon-site --public</code> crée un dépôt public. Il en faut un pour publier
-          un site gratuitement avec GitHub Pages.</li>
-        <li><code>nouveau-projet mon-site --local</code> reste sur ton Mac, sans GitHub.</li>
-      </ul>
-      <h3>À la main, dans Orca</h3>
-      <p>Clique sur <strong>Add Repo</strong> dans la barre de gauche et choisis le dossier du projet.
-        S'il ne contient pas encore de dépôt git, ouvre un terminal dans ce dossier et tape <code>git init</code>.</p>
-      <h3>Récupérer un projet qui existe sur GitHub</h3>
-      <div class="cmd"><pre><code>gh repo clone utilisateur/projet ~/orca/projects/projet</code></pre></div>
-      <p>Puis <strong>Add Repo</strong> dans Orca, comme au-dessus.</p>
-      <label class="done"><input type="checkbox"> C'est fait</label>
+      <p class="lead">Un projet, c'est un dossier dont git garde l'historique. Orca les range dans
+        <code>~/orca/projects</code>.</p>
+      <div class="pair wide">
+        <figure class="shot">
+          <button class="zoom" type="button" aria-label="Agrandir la capture"><img src="img/orca-ajouter-projet.webp" width="568" height="410" loading="lazy" alt="Fenêtre « Add a project » d'Orca avec trois choix : Browse folder, Clone from URL et Create new project."></button>
+          <figcaption>Trois façons d'ajouter un projet.</figcaption>
+        </figure>
+        <figure class="shot">
+          <button class="zoom" type="button" aria-label="Agrandir la capture"><img src="img/orca-creer-projet.webp" width="568" height="404" loading="lazy" alt="Fenêtre « Create a new project » avec le nom mon-premier-site et le bouton Create project."></button>
+          <figcaption>Un nom en minuscules, avec des tirets.</figcaption>
+        </figure>
+      </div>
+      <ol class="steps">
+        <li>Clique sur <strong>Add project</strong> (ou sur l'icône dossier à côté de « Projects », dans la
+          barre de gauche).</li>
+        <li>Choisis <strong>Create new project</strong>.</li>
+        <li>Tape un nom, par exemple <code>mon-premier-site</code>, puis <strong>Create project</strong>.</li>
+      </ol>
+      <p>Le projet apparaît à gauche, avec une ligne <strong>main</strong> : c'est la version principale.
+        Les fichiers sont listés à droite.</p>
+      <figure class="shot wide">
+        <button class="zoom" type="button" aria-label="Agrandir la capture"><img src="img/orca-projet.webp" width="1440" height="900" loading="lazy" alt="Fenêtre d'Orca avec le projet mon-premier-site à gauche, un terminal au centre et la liste des fichiers à droite."></button>
+        <figcaption>À gauche tes projets, au centre l'espace de travail, à droite les fichiers et Git.</figcaption>
+      </figure>
+      <p class="note">Pour un projet qui existe déjà sur GitHub, choisis <strong>Clone from URL</strong> et colle
+        l'adresse du dépôt. Pour un dossier déjà sur ton Mac, <strong>Browse folder</strong>.</p>
+      <div class="todo">
+        <p class="todo-head"><span>À faire</span><span class="todo-count"></span></p>
+        <ul>
+          <li><label><input type="checkbox" data-id="projet-create"><span>Créer <code>mon-premier-site</code> avec Create new project</span></label></li>
+          <li><label><input type="checkbox" data-id="projet-see"><span>Le voir apparaître à gauche avec sa ligne <strong>main</strong></span></label></li>
+        </ul>
+      </div>
     </section>
 
+    <!-- −15 m -------------------------------------------------------------->
+    <section class="chapter" id="claude" data-short="Connecter Claude" data-depth="15">
+      <p class="depth-label">−15 m</p>
+      <h2>Ouvrir Claude et te connecter</h2>
+      <p class="lead">Claude s'ouvre dans un onglet d'Orca. La première fois, il te demande de te connecter
+        avec ton compte Claude (abonnement Pro ou Max).</p>
+      <div class="pair wide">
+        <figure class="shot">
+          <button class="zoom" type="button" aria-label="Agrandir la capture"><img src="img/orca-menu-onglet.webp" width="550" height="310" loading="lazy" alt="Menu du bouton + de la barre d'onglets : New Terminal, New Browser Tab, New Markdown, et Claude."></button>
+          <figcaption>Le bouton <strong>+</strong> des onglets, puis <strong>Claude</strong>.</figcaption>
+        </figure>
+        <figure class="shot">
+          <button class="zoom" type="button" aria-label="Agrandir la capture"><img src="img/claude-connexion.webp" width="810" height="414" loading="lazy" alt="Claude Code au premier lancement : choix de la méthode de connexion, la première option est « Claude account with subscription »."></button>
+          <figcaption>Choisis la première option, le compte avec abonnement.</figcaption>
+        </figure>
+      </div>
+      <ol class="steps">
+        <li>Clique sur <strong>main</strong> sous ton projet, puis sur le <strong>+</strong> de la barre
+          d'onglets et choisis <strong>Claude</strong>.</li>
+        <li>Choisis un thème avec les flèches du clavier, puis Entrée.</li>
+        <li>Choisis <strong>1. Claude account with subscription</strong>. Le navigateur s'ouvre : valide,
+          puis reviens dans Orca.</li>
+        <li>Claude demande s'il peut faire confiance au dossier : réponds oui, c'est ton projet.</li>
+      </ol>
+      <p>Pour vérifier, écris-lui « Bonjour, que contient ce projet ? » et appuie sur Entrée.</p>
+      <div class="todo">
+        <p class="todo-head"><span>À faire</span><span class="todo-count"></span></p>
+        <ul>
+          <li><label><input type="checkbox" data-id="claude-open"><span>Ouvrir Claude avec le <strong>+</strong> des onglets</span></label></li>
+          <li><label><input type="checkbox" data-id="claude-login"><span>Me connecter avec mon compte Claude</span></label></li>
+          <li><label><input type="checkbox" data-id="claude-hello"><span>Claude répond à mon premier message</span></label></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- −20 m -------------------------------------------------------------->
     <section class="chapter" id="github" data-short="Lier GitHub" data-depth="20">
       <p class="depth-label">−20 m</p>
       <h2>Lier le projet à GitHub</h2>
-      <p class="lead">git garde l'historique de ton projet sur ton Mac. GitHub en garde une copie en ligne :
-        elle te sert de sauvegarde, et c'est par là que tu partages ton travail.</p>
-      <p>Si tu as utilisé <code>nouveau-projet</code>, c'est déjà fait. Sinon, dans un terminal ouvert dans
-        le dossier du projet :</p>
-      <div class="cmd"><pre><code>gh repo create --private --source . --remote origin --push</code></pre></div>
-      <p>Pour vérifier, <code>git remote -v</code> doit afficher une ligne <code>origin</code>, et
-        <code>gh repo view --web</code> ouvre la page du dépôt.</p>
-      <div class="aside">
-        <p>Tu peux aussi le demander à Claude : « Crée un dépôt GitHub privé pour ce projet et envoie-le dessus. »</p>
+      <p class="lead">git garde l'historique sur ton Mac. GitHub en garde une copie en ligne : c'est ta
+        sauvegarde, et c'est par là que tu partages ton travail.</p>
+      <p>Toujours sur <strong>main</strong>, demande-le simplement à Claude :</p>
+      <div class="cmd plain prompt"><pre><code>Crée un dépôt GitHub privé pour ce projet avec gh, puis envoie la branche main dessus. Donne-moi le lien.</code></pre></div>
+      <p>Claude va te demander la permission de lancer la commande <code>gh repo create</code>. Lis-la, accepte,
+        et il te donne l'adresse du dépôt. Ouvre-la : tes fichiers y sont.</p>
+      <p class="note">Tu préfères tout faire d'un coup la prochaine fois ? Dans un terminal,
+        <code>nouveau-projet mon-site</code> crée le projet, le dépôt GitHub privé et l'ajoute dans Orca.</p>
+      <div class="todo">
+        <p class="todo-head"><span>À faire</span><span class="todo-count"></span></p>
+        <ul>
+          <li><label><input type="checkbox" data-id="github-ask"><span>Demander à Claude de créer le dépôt</span></label></li>
+          <li><label><input type="checkbox" data-id="github-see"><span>Ouvrir le lien et voir mes fichiers sur GitHub</span></label></li>
+        </ul>
       </div>
-      <label class="done"><input type="checkbox"> C'est fait</label>
     </section>
 
-    <section class="chapter" id="worktrees" data-short="Les worktrees" data-depth="25">
+    <!-- −25 m -------------------------------------------------------------->
+    <section class="chapter" id="worktrees" data-short="Une tâche" data-depth="25">
       <p class="depth-label">−25 m</p>
       <h2>Une tâche, un worktree</h2>
-      <p class="lead">Dans Orca, chaque tâche vit dans un worktree : une copie de travail du projet, sur sa
-        propre branche. Claude peut y tout essayer sans toucher à la version principale.</p>
-      <ol>
-        <li>Clique sur le <strong>+</strong> à côté du nom du projet.</li>
-        <li>Donne un nom à la tâche, par exemple <code>page-contact</code>. Si tu le laisses vide, Orca choisit
-          un nom de créature marine.</li>
-        <li>Garde le point de départ proposé (en général <code>origin/main</code>).</li>
+      <p class="lead">Pour chaque nouvelle tâche, Orca crée un worktree : une copie du projet sur sa propre
+        branche, avec son Claude. La version principale reste intacte tant que tu n'as pas validé.</p>
+      <figure class="shot">
+        <button class="zoom" type="button" aria-label="Agrandir la capture"><img src="img/orca-nouveau-worktree.webp" width="568" height="576" loading="lazy" alt="Fenêtre « Create worktree » : projet mon-premier-site, nom page-contact, agent Claude, bouton Create worktree."></button>
+        <figcaption>Le nom de la tâche et l'agent : c'est tout ce qu'il faut remplir.</figcaption>
+      </figure>
+      <ol class="steps">
+        <li>Passe la souris sur le nom du projet, à gauche, et clique sur le <strong>+</strong> qui apparaît.</li>
+        <li>Dans le champ du milieu, tape le nom de la tâche, par exemple <code>page-contact</code>.</li>
+        <li>Laisse <strong>Claude</strong> comme agent et clique sur <strong>Create worktree</strong>.</li>
       </ol>
-      <p>Tu peux lancer plusieurs worktrees en parallèle, avec un Claude dans chacun. <kbd>⌘</kbd> + <kbd>J</kbd>
-        permet de sauter de l'un à l'autre.</p>
-      <label class="done"><input type="checkbox"> C'est fait</label>
+      <figure class="shot wide">
+        <button class="zoom" type="button" aria-label="Agrandir la capture"><img src="img/orca-worktree-claude.webp" width="1440" height="900" loading="lazy" alt="Orca avec le worktree page-contact sélectionné à gauche et Claude Code ouvert dans l'onglet central."></button>
+        <figcaption>La tâche <strong>page-contact</strong> apparaît sous <strong>main</strong>, et Claude démarre dedans.</figcaption>
+      </figure>
+      <p>Tu peux ouvrir plusieurs tâches en parallèle, chacune avec son Claude. <kbd>⌘</kbd> <kbd>J</kbd> permet
+        de sauter de l'une à l'autre.</p>
+      <div class="todo">
+        <p class="todo-head"><span>À faire</span><span class="todo-count"></span></p>
+        <ul>
+          <li><label><input type="checkbox" data-id="wt-create"><span>Créer le worktree <code>page-contact</code></span></label></li>
+          <li><label><input type="checkbox" data-id="wt-claude"><span>Voir Claude démarrer dans la tâche</span></label></li>
+        </ul>
+      </div>
     </section>
 
-    <section class="chapter" id="lancer" data-short="Lancer Claude" data-depth="30">
+    <!-- −30 m -------------------------------------------------------------->
+    <section class="chapter" id="parler" data-short="Parler à Claude" data-depth="30">
       <p class="depth-label">−30 m</p>
-      <h2>Lancer Claude dans Orca</h2>
-      <p class="lead">Dans ton worktree, ouvre un terminal et choisis <strong>Claude Code</strong> dans le menu
-        des agents. Claude démarre directement dans le dossier de la tâche.</p>
-      <p>Dans n'importe quel terminal Orca, taper <code>claude</code> marche aussi. Pour reprendre une
-        conversation :</p>
-      <dl class="keys">
-        <dt><code>claude --continue</code></dt><dd>reprend la dernière conversation de ce dossier.</dd>
-        <dt><code>/resume</code></dt><dd>affiche les conversations passées pour en choisir une.</dd>
-      </dl>
-      <h3>Voir ce que Claude construit</h3>
-      <p>Chaque worktree a son navigateur. Glisse un onglet vers le bord de la fenêtre pour mettre Claude et
-        le navigateur côte à côte. En mode Design, un clic sur un élément de la page copie son code : colle-le
-        dans Claude pour lui dire précisément quoi changer.</p>
-      <label class="done"><input type="checkbox"> C'est fait</label>
-    </section>
-
-    <section class="chapter" id="parler" data-short="Parler à Claude" data-depth="35">
-      <p class="depth-label">−35 m</p>
       <h2>Parler à Claude</h2>
       <p class="lead">Dis-lui ce que tu veux obtenir, pour qui, et à quoi tu verras que c'est fini.</p>
       <div class="compare">
-        <div><h4>Trop vague</h4><p>« Fais-moi un site. »</p></div>
-        <div><h4>Mieux</h4><p>« Une page d'accueil pour mon atelier de céramique, avec mes horaires et un
-          formulaire de contact. Elle doit être lisible sur téléphone. »</p></div>
+        <div class="bad"><p class="compare-label">Trop vague</p><p>« Fais-moi un site. »</p></div>
+        <div class="good"><p class="compare-label">Mieux</p><p>« Ajoute une section contact à la page d'accueil
+          de mon atelier : un formulaire avec nom, e-mail et message. Elle doit être lisible sur téléphone. »</p></div>
       </div>
-      <h3>Les touches à connaître</h3>
+      <h3>Quand Claude demande la permission</h3>
+      <p>Avant de modifier un fichier ou de lancer une commande, Claude affiche ce qu'il veut faire et attend
+        ta réponse. Lis, puis choisis <strong>Yes</strong>. Si tu ne comprends pas, réponds non et demande-lui
+        d'expliquer : il le fera en français.</p>
+      <h3>Les touches utiles</h3>
       <dl class="keys">
-        <dt><kbd>Maj</kbd> + <kbd>Tab</kbd></dt><dd>change de mode. En mode plan, Claude réfléchit et te montre
-          son plan avant de toucher aux fichiers. Utilise-le dès que la tâche dépasse une petite retouche.</dd>
+        <dt><kbd>⇧ Maj</kbd> <kbd>Tab</kbd></dt><dd>passe en mode plan : Claude réfléchit et te montre son plan
+          avant de toucher aux fichiers. À utiliser dès que la tâche dépasse une petite retouche.</dd>
         <dt><kbd>Échap</kbd></dt><dd>arrête Claude en cours de route.</dd>
         <dt><kbd>Échap</kbd> <kbd>Échap</kbd></dt><dd>revient à un message précédent pour repartir de là.</dd>
-        <dt><code>@</code></dt><dd>mentionne un fichier : <code>@index.html</code>.</dd>
-        <dt><code>!</code></dt><dd>lance une commande sans passer par Claude : <code>!git status</code>.</dd>
-        <dt><code>/init</code></dt><dd>Claude lit le projet et écrit un <code>CLAUDE.md</code> qui le décrit.
-          À faire une fois par projet.</dd>
+        <dt><code>@</code></dt><dd>désigne un fichier : <code>@index.html</code>.</dd>
         <dt><code>/clear</code></dt><dd>repart d'une conversation vide. Nouvelle tâche, nouvelle conversation.</dd>
-        <dt><code>/model</code></dt><dd>choisit le modèle.</dd>
+        <dt><code>/init</code></dt><dd>Claude lit le projet et écrit un <code>CLAUDE.md</code> qui le décrit.
+          Une fois par projet.</dd>
         <dt><code>/help</code></dt><dd>la liste complète.</dd>
       </dl>
-      <p>Avant de modifier un fichier ou de lancer une commande, Claude te demande la permission. Lis ce
-        qu'il propose avant d'accepter. Si tu ne comprends pas, demande-lui d'expliquer : il le fera en français.</p>
-      <label class="done"><input type="checkbox"> C'est fait</label>
+      <div class="todo">
+        <p class="todo-head"><span>À faire</span><span class="todo-count"></span></p>
+        <ul>
+          <li><label><input type="checkbox" data-id="parler-plan"><span>Demander un plan avec <kbd>⇧ Maj</kbd> <kbd>Tab</kbd> avant une modification</span></label></li>
+          <li><label><input type="checkbox" data-id="parler-yes"><span>Lire puis accepter une demande de permission</span></label></li>
+        </ul>
+      </div>
     </section>
 
+    <!-- −35 m -------------------------------------------------------------->
+    <section class="chapter" id="voir" data-short="Voir le résultat" data-depth="35">
+      <p class="depth-label">−35 m</p>
+      <h2>Voir le résultat</h2>
+      <p class="lead">Chaque tâche a son navigateur, à côté de Claude.</p>
+      <ol class="steps">
+        <li>Demande à Claude : « Lance le site en local et donne-moi l'adresse. »</li>
+        <li>Clique sur le <strong>+</strong> des onglets, puis <strong>New Browser Tab</strong>.</li>
+        <li>Tape l'adresse donnée par Claude (souvent <code>localhost:</code> suivi d'un numéro).</li>
+      </ol>
+      <figure class="shot wide">
+        <button class="zoom" type="button" aria-label="Agrandir la capture"><img src="img/orca-navigateur.webp" width="1440" height="900" loading="lazy" alt="Le navigateur intégré d'Orca affiche la page « Atelier Terre &amp; Feu » avec son formulaire de contact."></button>
+        <figcaption>Le site s'affiche dans un onglet, à côté de celui de Claude.</figcaption>
+      </figure>
+      <p>Pour montrer à Claude un élément précis, clique sur l'icône en forme de cible dans la barre du
+        navigateur, puis sur l'élément : son code est copié, colle-le dans Claude avec ta demande.</p>
+      <div class="todo">
+        <p class="todo-head"><span>À faire</span><span class="todo-count"></span></p>
+        <ul>
+          <li><label><input type="checkbox" data-id="voir-open"><span>Ouvrir mon site dans un onglet navigateur d'Orca</span></label></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- −40 m -------------------------------------------------------------->
     <section class="chapter" id="envoyer" data-short="Relire et envoyer" data-depth="40">
       <p class="depth-label">−40 m</p>
-      <h2>Relire, puis envoyer sur GitHub</h2>
-      <p class="lead">Rien n'est enregistré dans l'historique tant que tu n'as pas fait de commit.</p>
-      <ol>
-        <li><strong>Relis.</strong> Orca affiche les fichiers modifiés et, pour chacun, les lignes ajoutées et
-          retirées. Ouvre-les un par un.</li>
-        <li><strong>Commit.</strong> Demande « Fais un commit ». Claude écrit le message au format
-          Conventional Commits, comme le veulent les Pelloux guidelines.</li>
-        <li><strong>Push.</strong> Le bouton d'Orca ou <code>git push</code> envoie la branche sur GitHub.</li>
-        <li><strong>Pull request.</strong> Demande « Ouvre une pull request », ou tape :</li>
+      <h2>Relire, enregistrer, envoyer</h2>
+      <p class="lead">Rien n'entre dans l'historique tant que tu n'as pas fait de commit. Tout se fait dans
+        le panneau Git, à droite.</p>
+      <figure class="shot wide">
+        <button class="zoom" type="button" aria-label="Agrandir la capture"><img src="img/orca-commit.webp" width="1440" height="900" loading="lazy" alt="Orca affiche les lignes ajoutées dans index.html en vert, et à droite le panneau Git avec le message « feat: ajoute le formulaire de contact » et le bouton Commit."></button>
+        <figcaption>Au centre les lignes ajoutées en vert, à droite le message et le bouton <strong>Commit</strong>.</figcaption>
+      </figure>
+      <ol class="steps">
+        <li><strong>Relis.</strong> Clique sur l'icône de branche en haut du panneau de droite, puis sur
+          chaque fichier modifié : les lignes ajoutées sont en vert, celles retirées en rouge.</li>
+        <li><strong>Prépare.</strong> Clique sur <strong>Stage All</strong>.</li>
+        <li><strong>Écris le message.</strong> Une phrase qui dit ce qui change, par exemple
+          <code>feat: ajoute le formulaire de contact</code>. L'icône étincelle peut le proposer pour toi.</li>
+        <li><strong>Commit.</strong> Puis <strong>Publish Branch</strong> envoie la tâche sur GitHub.</li>
       </ol>
-      <div class="cmd"><pre><code>gh pr create --fill</code></pre></div>
-      <p>Sur GitHub, tu relis la pull request une dernière fois et tu la fusionnes dans <code>main</code>.
-        Ensuite le worktree peut être supprimé : la tâche est terminée.</p>
-      <label class="done"><input type="checkbox"> C'est fait</label>
+      <div class="pair narrow-first">
+        <figure class="shot">
+          <button class="zoom" type="button" aria-label="Agrandir la capture"><img src="img/orca-publier.webp" width="350" height="255" loading="lazy" alt="Panneau Git d'Orca après le commit : bouton Publish Branch et liste des commits de la branche page-contact."></button>
+          <figcaption>Après le commit, <strong>Publish Branch</strong>.</figcaption>
+        </figure>
+        <div>
+          <h3>Fusionner dans la version principale</h3>
+          <p>Demande à Claude : « Ouvre une pull request pour cette branche. » Il te donne un lien GitHub.
+            Relis la pull request là-bas, puis clique sur <strong>Merge</strong>.</p>
+          <p>La tâche est finie : fais un clic droit sur le worktree dans la barre de gauche pour le supprimer.
+            Ton travail est en sécurité dans <code>main</code>.</p>
+        </div>
+      </div>
+      <div class="todo">
+        <p class="todo-head"><span>À faire</span><span class="todo-count"></span></p>
+        <ul>
+          <li><label><input type="checkbox" data-id="envoi-review"><span>Relire chaque fichier modifié</span></label></li>
+          <li><label><input type="checkbox" data-id="envoi-commit"><span>Faire un commit avec un message clair</span></label></li>
+          <li><label><input type="checkbox" data-id="envoi-publish"><span>Publier la branche sur GitHub</span></label></li>
+          <li><label><input type="checkbox" data-id="envoi-merge"><span>Fusionner la pull request, puis supprimer le worktree</span></label></li>
+        </ul>
+      </div>
     </section>
 
+    <!-- −45 m -------------------------------------------------------------->
     <section class="chapter" id="skills" data-short="Tes skills" data-depth="45">
       <p class="depth-label">−45 m</p>
       <h2>Tes skills</h2>
       <p class="lead">Un skill est une fiche de savoir-faire. Claude la charge tout seul quand la tâche s'y
         prête, et tu peux l'appeler par son nom avec <code>/</code>.</p>
       <ul class="skills">
-        <li><span class="name">humanizer</span> retire les tics d'écriture d'IA d'un texte sans changer ce qu'il dit.
-          <span class="ex">« Passe le README au /humanizer. »</span></li>
-        <li><span class="name">design-taste-frontend</span> donne une vraie direction artistique à un site et
-          refuse le look générique « fait par une IA ».
-          <span class="ex">« Fais la page d'accueil de l'atelier avec /design-taste-frontend. »</span></li>
-        <li><span class="name">impeccable</span> critique et peaufine une interface : hiérarchie, couleurs,
-          textes, accessibilité.
-          <span class="ex">« /impeccable critique cette page. »</span></li>
-        <li><span class="name">ui-ux-pro-max</span> fournit palettes, associations de polices et règles d'UX.
-          <span class="ex">« Propose trois palettes pour une app de réservation. »</span></li>
-        <li><span class="name">frontend-design</span> aide à faire des choix visuels qui ne ressemblent pas à un modèle.</li>
-        <li><span class="name">web-design-guidelines</span> vérifie une interface avant de la déclarer finie :
-          contraste, clavier, mobile.
-          <span class="ex">« Relis l'interface avec /web-design-guidelines. »</span></li>
-        <li><span class="name">orca-cli</span> permet à Claude de créer des worktrees et de lancer d'autres agents
-          dans Orca.
-          <span class="ex">« Crée un worktree pour corriger le formulaire et lance Claude dessus. »</span></li>
+        <li><p class="skill-name">humanizer</p><p>Retire les tics d'écriture d'IA d'un texte sans changer ce qu'il dit.</p>
+          <p class="skill-ex">« Passe le README au /humanizer. »</p></li>
+        <li><p class="skill-name">design-taste-frontend</p><p>Donne une vraie direction artistique à un site et refuse le
+          look générique « fait par une IA ».</p>
+          <p class="skill-ex">« Fais la page d'accueil de l'atelier avec /design-taste-frontend. »</p></li>
+        <li><p class="skill-name">impeccable</p><p>Critique et peaufine une interface : hiérarchie, couleurs, textes,
+          accessibilité.</p><p class="skill-ex">« /impeccable critique cette page. »</p></li>
+        <li><p class="skill-name">ui-ux-pro-max</p><p>Palettes, associations de polices et règles d'UX.</p>
+          <p class="skill-ex">« Propose trois palettes pour une app de réservation. »</p></li>
+        <li><p class="skill-name">frontend-design</p><p>Aide à faire des choix visuels qui ne ressemblent pas à un modèle.</p></li>
+        <li><p class="skill-name">web-design-guidelines</p><p>Vérifie une interface avant de la déclarer finie :
+          contraste, clavier, mobile.</p><p class="skill-ex">« Relis l'interface avec /web-design-guidelines. »</p></li>
+        <li><p class="skill-name">orca-cli</p><p>Permet à Claude de créer des worktrees et de lancer d'autres agents
+          dans Orca.</p><p class="skill-ex">« Crée un worktree pour corriger le formulaire et lance Claude dessus. »</p></li>
       </ul>
-      <p>Pour les mettre à jour :</p>
-      <div class="cmd"><pre><code>npx skills update -g</code></pre></div>
-      <label class="done"><input type="checkbox"> C'est fait</label>
+      <div class="todo">
+        <p class="todo-head"><span>À faire</span><span class="todo-count"></span></p>
+        <ul>
+          <li><label><input type="checkbox" data-id="skills-try"><span>Essayer un skill, par exemple <code>/humanizer</code> sur le README</span></label></li>
+        </ul>
+      </div>
     </section>
 
+    <!-- −50 m -------------------------------------------------------------->
     <section class="chapter" id="pelloux" data-short="Règles Pelloux" data-depth="50">
       <p class="depth-label">−50 m</p>
       <h2>Les Pelloux guidelines</h2>
-      <p class="lead">Ce sont les règles de code que Claude suit dans tous tes projets. L'installeur les a mises
-        dans <code>~/.claude/pelloux-guidelines.md</code> et branchées sur <code>~/.claude/CLAUDE.md</code>.</p>
-      <ol>
+      <p class="lead">Les règles de code que Claude suit dans tous tes projets. Elles sont dans
+        <code>~/.claude/pelloux-guidelines.md</code>, chargées par <code>~/.claude/CLAUDE.md</code>.</p>
+      <ol class="rules">
         <li><strong>Partir du problème.</strong> Comprendre le besoin réel avant d'écrire du code.</li>
         <li><strong>Réfléchir avant de coder.</strong> Dire ses hypothèses, comparer trois approches, prendre la plus simple.</li>
         <li><strong>Simplicité.</strong> Le minimum de code qui règle le problème, rien « au cas où ».</li>
         <li><strong>Modifications ciblées.</strong> Ne toucher qu'à ce que la tâche demande.</li>
         <li><strong>Étapes vérifiables.</strong> Chaque étape a sa vérification. Un bug se reproduit avant d'être corrigé.</li>
         <li><strong>Tailles limites.</strong> Fichiers de 300 lignes au plus, fonctions de 25 lignes.</li>
-        <li><strong>Propreté.</strong> Pas de code de debug oublié, pas de secret dans les fichiers.</li>
-        <li><strong>Git.</strong> Un commit par changement, messages Conventional Commits, jamais de <code>push --force</code>.</li>
+        <li><strong>Propreté.</strong> Pas de code de debug oublié, pas de mot de passe dans les fichiers.</li>
+        <li><strong>Git.</strong> Un commit par changement, des messages clairs, jamais de <code>push --force</code>.</li>
         <li><strong>Faire, tester, documenter.</strong> Une tâche n'est finie que si elle marche vraiment.</li>
         <li><strong>Nettoyer.</strong> Retirer ce que son propre changement a rendu inutile.</li>
       </ol>
-      <p>Si Claude part dans une usine à gaz, rappelle-le à l'ordre : « Applique les Pelloux guidelines,
-        fais plus simple. » Le texte complet est
-        <a href="https://github.com/RemiPelloux/MonPremierEnvIA/blob/main/config/pelloux-guidelines.md">sur GitHub</a>.</p>
-      <label class="done"><input type="checkbox"> C'est fait</label>
+      <p>Si Claude part dans une usine à gaz : « Applique les Pelloux guidelines, fais plus simple. » Le texte
+        complet est <a href="https://github.com/RemiPelloux/MonPremierEnvIA/blob/main/config/pelloux-guidelines.md">sur GitHub</a>.</p>
+      <div class="todo">
+        <p class="todo-head"><span>À faire</span><span class="todo-count"></span></p>
+        <ul>
+          <li><label><input type="checkbox" data-id="pelloux-read"><span>Lire les dix règles une fois</span></label></li>
+        </ul>
+      </div>
     </section>
 
+    <!-- −55 m -------------------------------------------------------------->
     <section class="chapter" id="depannage" data-short="Dépannage" data-depth="55">
       <p class="depth-label">−55 m</p>
       <h2>Quand ça coince</h2>
-      <p class="lead">Commence par le bilan : il liste ce qui est installé et ce qui manque.</p>
+      <p class="lead">Dans un terminal (le <strong>+</strong> des onglets, puis <strong>New Terminal</strong>),
+        le bilan liste ce qui est en place et ce qui manque :</p>
       <div class="cmd"><pre><code>mon-env-ia --check</code></pre></div>
       <p>Pour réparer ce qui manque, lance <code>mon-env-ia</code> sans rien derrière.</p>
-      <dl class="keys">
-        <dt><code>command not found</code></dt><dd>ferme le terminal et ouvres-en un nouveau : il ne connaît
-          les nouvelles commandes qu'au démarrage.</dd>
-        <dt>Orca ne voit pas tes projets</dt><dd>Réglages Système → Confidentialité et sécurité → Fichiers et
-          dossiers, puis autorise Orca.</dd>
-        <dt>Claude n'est plus connecté</dt><dd>lance <code>claude</code> puis tape <code>/login</code>.</dd>
-        <dt>GitHub refuse le push</dt><dd><code>gh auth login</code>, puis <code>gh auth setup-git</code>.</dd>
+      <dl class="faq">
+        <dt>« command not found »</dt>
+        <dd>Ferme le terminal et ouvres-en un nouveau : il ne voit les nouvelles commandes qu'à son ouverture.</dd>
+        <dt>Claude n'est plus connecté</dt>
+        <dd>Dans Claude, tape <code>/login</code>.</dd>
+        <dt>Orca ne voit pas tes dossiers</dt>
+        <dd>Réglages Système, Confidentialité et sécurité, Fichiers et dossiers : autorise Orca.</dd>
+        <dt>GitHub refuse l'envoi</dt>
+        <dd>Relance <code>mon-env-ia</code> : il reconnecte ton compte GitHub.</dd>
+        <dt>La commande <code>orca</code> est introuvable</dt>
+        <dd>Dans Orca, Settings, General, section <strong>Orca CLI</strong> : active <strong>Shell command</strong>.</dd>
       </dl>
-      <p>Le journal de l'installation est dans <code>~/.mon-env-ia.log</code>. Tu peux le donner à Claude :
+      <figure class="shot">
+        <button class="zoom" type="button" aria-label="Agrandir la capture"><img src="img/orca-reglage-cli.webp" width="830" height="420" loading="lazy" alt="Réglages d'Orca, section Orca CLI : interrupteur Shell command et chemin /usr/local/bin/orca."></button>
+        <figcaption>Settings, General, Orca CLI.</figcaption>
+      </figure>
+      <p>Le journal de l'installation est dans <code>~/.mon-env-ia.log</code>. Tu peux le confier à Claude :
         « Lis <code>~/.mon-env-ia.log</code> et dis-moi ce qui a échoué. »</p>
-      <label class="done"><input type="checkbox"> C'est fait</label>
+      <div class="todo">
+        <p class="todo-head"><span>À faire</span><span class="todo-count"></span></p>
+        <ul>
+          <li><label><input type="checkbox" data-id="dep-check"><span>Lancer <code>mon-env-ia --check</code> une fois pour voir le bilan</span></label></li>
+        </ul>
+      </div>
     </section>
 
-    <section class="chapter" id="glossaire">
+    <section class="chapter glossary-section" id="glossaire">
       <h2>Les mots du métier</h2>
       <dl class="glossary">
-        <dt>Terminal</dt><dd>la fenêtre où l'on tape des commandes. Orca en ouvre autant que tu veux.</dd>
         <dt>Dépôt (repo)</dt><dd>un dossier de projet dont git suit l'historique.</dd>
         <dt>Commit</dt><dd>un point de sauvegarde dans l'historique, avec un message qui dit ce qui a changé.</dd>
         <dt>Branche</dt><dd>une ligne d'historique parallèle. <code>main</code> est la principale.</dd>
-        <dt>Worktree</dt><dd>une copie de travail du dépôt, sur sa propre branche. Orca en crée une par tâche.</dd>
-        <dt>Push</dt><dd>envoyer tes commits sur GitHub.</dd>
+        <dt>Worktree</dt><dd>une copie de travail du dépôt sur sa propre branche. Orca en crée une par tâche.</dd>
+        <dt>Publier, push</dt><dd>envoyer tes commits sur GitHub.</dd>
         <dt>Pull request</dt><dd>une demande pour fusionner une branche dans <code>main</code>, qu'on relit avant d'accepter.</dd>
-        <dt>Agent</dt><dd>un programme d'IA qui agit sur tes fichiers et lance des commandes. Claude Code en est un.</dd>
+        <dt>Agent</dt><dd>un programme d'IA qui modifie tes fichiers et lance des commandes. Claude Code en est un.</dd>
         <dt>Skill</dt><dd>une fiche de savoir-faire que Claude charge quand il en a besoin.</dd>
-        <dt>Homebrew</dt><dd>l'outil qui installe les logiciels de développement sur Mac : <code>brew install …</code>.</dd>
+        <dt>Terminal</dt><dd>une fenêtre où l'on tape des commandes. Orca en ouvre autant que tu veux.</dd>
       </dl>
     </section>
   </main>
 </div>
 
-<footer>
+<footer class="footer">
   <p>Fait par Rémi pour Marine. Le code de l'installeur est
     <a href="https://github.com/RemiPelloux/MonPremierEnvIA">sur GitHub</a>.
     Documentation officielle : <a href="https://orca.dev/docs">Orca</a> et
     <a href="https://code.claude.com/docs">Claude Code</a>.</p>
+  <p class="footer-note">Captures faites avec Orca 1.4 et Claude Code 2.1 ; quelques détails peuvent changer
+    d'une version à l'autre.</p>
 </footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Capture agrandie">
+  <img alt="">
+  <form method="dialog"><button class="lightbox-close" type="submit">Fermer</button></form>
+</dialog>
 
 <script src="app.js"></script>
 </body>
