@@ -16,6 +16,14 @@ version_ge() { # vrai si $1 >= $2 (versions du type 14.2.1)
 is_mac() { [ "$(uname -s)" = Darwin ]; }
 free_gb() { df -Pk "$HOME" | awk 'NR==2 { print int($4 / 1024 / 1024) }'; }
 
+# Sur un Mac sans outils Xcode, /usr/bin/git n'est qu'un leurre qui ouvre une fenêtre d'installation.
+git_usable() {
+  is_mac || return 0
+  xcode-select -p >/dev/null 2>&1 && return 0
+  local b; b="$(brew_bin)"
+  [ -n "$b" ] && [ -x "${b%/brew}/git" ]
+}
+
 preflight() {
   local failed=0
   if [ "$(id -u)" = 0 ]; then
@@ -27,6 +35,11 @@ preflight() {
     if version_ge "$v" "$MIN_MACOS"; then ui_ok "macOS $v"
     else ui_err "macOS $v : Orca demande au moins $MIN_MACOS. Mets le Mac à jour d'abord."; failed=1; fi
     ui_ok "Processeur $( [ "$(uname -m)" = arm64 ] && echo 'Apple Silicon' || echo 'Intel')"
+    if [ -z "$(brew_bin)" ] && ! id -Gn | grep -qw admin; then
+      ui_err "Ton compte Mac n'est pas administrateur : Homebrew en a besoin."
+      ui_info "Réglages Système → Utilisateurs et groupes : demande à un admin de cocher « administrateur »."
+      failed=1
+    fi
   elif [ "${ALLOW_NON_MAC:-0}" = 1 ]; then
     ui_warn "Pas un Mac : mode test uniquement."
   else
@@ -34,7 +47,11 @@ preflight() {
   fi
   local gb; gb="$(free_gb)"
   if [ "$gb" -ge "$MIN_FREE_GB" ]; then ui_ok "$gb Go libres sur le disque"
-  else ui_err "Seulement $gb Go libres, il en faut $MIN_FREE_GB."; failed=1; fi
+  else
+    # df ne compte pas l'espace « purgeable » d'APFS : on prévient sans bloquer.
+    ui_warn "Seulement $gb Go libres d'après le système ($MIN_FREE_GB conseillés)."
+    ui_confirm "Continuer quand même ?" || failed=1
+  fi
   if curl -fsS --max-time 8 -o /dev/null https://github.com; then ui_ok "Connexion internet"
   else ui_err "Pas d'accès à github.com : vérifie le Wi-Fi."; failed=1; fi
   return "$failed"
@@ -64,7 +81,7 @@ check_tools() {
   fi
   check_cmd brew "Homebrew"
   check_cmd gum "gum (affichage)"
-  check_cmd git "git"
+  if git_usable; then check_cmd git "git"; else doctor_line 1 "git" "outils Xcode manquants"; fi
   check_cmd gh "GitHub CLI"
   check_cmd node "Node.js"
   check_cmd rg "ripgrep"
@@ -84,9 +101,21 @@ check_claude_setup() {
   [ -x "$LOCAL_BIN/nouveau-projet" ]; doctor_line $? "Commande nouveau-projet" ""
 }
 
+# Ce que verra un nouveau terminal (Orca, Terminal) : pas le PATH de ce script.
+check_new_shell() {
+  is_mac && command -v zsh >/dev/null 2>&1 || return 0
+  local missing
+  missing="$(zsh -lic 'for c in brew git gh node claude; do command -v $c >/dev/null || printf "%s " $c; done' </dev/null 2>/dev/null)"
+  [ -z "$missing" ]; doctor_line $? "Commandes visibles dans un nouveau terminal" "${missing:+manquantes : $missing}"
+}
+
 check_accounts() {
-  local name; name="$(git config --global user.name 2>/dev/null)"
-  [ -n "$name" ]; doctor_line $? "Identité git" "$name"
+  local name="" email=""
+  if git_usable; then
+    name="$(git config --global user.name 2>/dev/null)"
+    email="$(git config --global user.email 2>/dev/null)"
+  fi
+  [ -n "$name" ] && [ -n "$email" ]; doctor_line $? "Identité git" "$name${email:+ <$email>}"
   if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
     doctor_line 0 "Compte GitHub connecté" ""
   else
@@ -96,7 +125,7 @@ check_accounts() {
 
 doctor() {
   DOCTOR_MISSING=0
-  ui_section 1 3 "Outils"; check_tools
+  ui_section 1 3 "Outils"; check_tools; check_new_shell
   ui_section 2 3 "Claude"; check_claude_setup
   ui_section 3 3 "Comptes"; check_accounts
   printf '\n'

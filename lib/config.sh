@@ -5,11 +5,13 @@ GUIDE_URL="https://remipelloux.github.io/MonPremierEnvIA/"
 
 MIN_MACOS="13.4"          # minimum demandé par Orca
 MIN_FREE_GB=10
+MIN_NODE="22.20"         # minimum du CLI « skills »
 PROJECTS_DIR="${PROJECTS_DIR:-$HOME/orca/projects}"
 LOCAL_BIN="$HOME/.local/bin"
 CLAUDE_DIR="$HOME/.claude"
 LOG_FILE="${LOG_FILE:-$HOME/.mon-env-ia.log}"
 
+CLAUDE_INSTALLER="https://claude.ai/install.sh"
 BREW_INSTALLER="https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
 BREW_FORMULAS="git gh node ripgrep jq"
 ORCA_CASK="stablyai/orca/orca"   # le nom court "orca" est un autre logiciel

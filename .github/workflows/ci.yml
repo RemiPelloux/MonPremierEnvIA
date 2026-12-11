@@ -11,10 +11,17 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Tests rapides
+      - name: gum, pour tester aussi l'affichage avec spinner
+        run: brew install gum
+      - name: Tests rapides (bash 3.2 de macOS)
         run: /bin/bash tests/smoke.sh
       - name: Bilan réel sur macOS
-        run: /bin/bash setup.sh --check || true
+        # Le runner n'a ni Orca ni Claude : le bilan doit s'afficher en entier, sans erreur bash.
+        run: |
+          /bin/bash setup.sh --check >check.txt 2>&1 || true
+          cat check.txt
+          grep -q "Comptes" check.txt
+          ! grep -qE "unbound variable|command not found|syntax error" check.txt
 
   shellcheck:
     runs-on: ubuntu-latest

@@ -36,12 +36,14 @@ git commit -q -m "chore: initial commit"
 say "Projet créé dans $dir"
 
 if [ -n "$visibility" ]; then
-  if gh auth status >/dev/null 2>&1; then
-    gh repo create "$name" "$visibility" --source . --remote origin --push >/dev/null
-    say "Dépôt GitHub créé : $(gh repo view --json url -q .url)"
-  else
+  if ! gh auth status >/dev/null 2>&1; then
     printf '  ! GitHub non connecté : lance « gh auth login », puis dans ce dossier :\n'
     printf '    gh repo create %s %s --source . --remote origin --push\n' "$name" "$visibility"
+  elif gh repo create "$name" "$visibility" --source . --remote origin --push >/dev/null; then
+    say "Dépôt GitHub créé : $(gh repo view --json url -q .url)"
+  else
+    printf '  ! Le dépôt GitHub « %s » n'"'"'a pas pu être créé (nom déjà pris ?).\n' "$name"
+    printf '    Le projet local est prêt ; demande à Claude de le lier à GitHub.\n'
   fi
 fi
 

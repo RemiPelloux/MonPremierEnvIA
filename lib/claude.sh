@@ -14,29 +14,42 @@ step_skills() {
   return "$failed"
 }
 
+backup_once() { # fichier : copie datée, seulement s'il va changer
+  [ -f "$1" ] && ! cmp -s "$1" "$2" && cp "$1" "$1.bak-$(date +%Y%m%d-%H%M%S)"
+  return 0
+}
+
 # Remplace le bloc entre les marqueurs dans ~/.claude/CLAUDE.md (ou l'ajoute).
 # Tout ce que la personne a écrit en dehors du bloc est conservé.
 write_managed_block() { # fichier cible, fichier source du bloc
-  local target="$1" block="$2" tmp
+  local target="$1" block="$2" tmp starts ends
+  starts="$(grep -cxF "$MARK_START" "$target" 2>/dev/null)"
+  ends="$(grep -cxF "$MARK_END" "$target" 2>/dev/null)"
+  if [ "${starts:-0}" != "${ends:-0}" ] || [ "${starts:-0}" -gt 1 ]; then
+    ui_err "Les marqueurs mon-env-ia de $target sont abîmés : fichier laissé tel quel."
+    ui_info "Supprime le bloc entre « $MARK_START » et « $MARK_END » à la main, puis relance."
+    return 1
+  fi
   tmp="$(mktemp)"
-  if [ -f "$target" ]; then
-    cp "$target" "$target.bak"
-    awk -v s="$MARK_START" -v e="$MARK_END" '
+  [ -f "$target" ] && awk -v s="$MARK_START" -v e="$MARK_END" '
       $0 == s { skip = 1; next }
       $0 == e { skip = 0; next }
       !skip { print }' "$target" >"$tmp"
-  fi
   { printf '%s\n' "$MARK_START"; cat "$block"; printf '%s\n' "$MARK_END"; } >>"$tmp"
-  mv "$tmp" "$target"
+  backup_once "$target" "$tmp"
+  cat "$tmp" >"$target" # écrit à travers un éventuel lien symbolique
+  rm -f "$tmp"
 }
 
 step_claude_config() {
   if [ "${DRY_RUN:-0}" = 1 ]; then ui_info "[simulation] écriture de $CLAUDE_DIR/CLAUDE.md"; return 0; fi
   mkdir -p "$CLAUDE_DIR"
-  cp "$KIT_DIR/config/pelloux-guidelines.md" "$CLAUDE_DIR/pelloux-guidelines.md"
+  local guidelines="$KIT_DIR/config/pelloux-guidelines.md"
+  backup_once "$CLAUDE_DIR/pelloux-guidelines.md" "$guidelines"
+  cp "$guidelines" "$CLAUDE_DIR/pelloux-guidelines.md"
   ui_ok "Pelloux guidelines copiées dans $CLAUDE_DIR"
-  write_managed_block "$CLAUDE_DIR/CLAUDE.md" "$KIT_DIR/config/CLAUDE.md"
-  ui_ok "Consignes ajoutées à $CLAUDE_DIR/CLAUDE.md (ancienne version : CLAUDE.md.bak)"
+  write_managed_block "$CLAUDE_DIR/CLAUDE.md" "$KIT_DIR/config/CLAUDE.md" || return 1
+  ui_ok "Consignes ajoutées à $CLAUDE_DIR/CLAUDE.md (l'ancienne version est gardée en .bak)"
 }
 
 step_helpers() {

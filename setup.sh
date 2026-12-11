@@ -65,18 +65,19 @@ finish() {
     ui_info "Relance « mon-env-ia » une fois le problème réglé. Journal : $LOG_FILE"
   fi
   ui_note "Et maintenant :" \
-    "1. Ferme ce terminal et ouvre Orca (dans Applications)." \
-    "2. Ouvre un terminal dans Orca et tape : claude" \
-    "3. Suis le guide : $GUIDE_URL"
-  [ "$DRY_RUN" = 1 ] || ! is_mac && return 0
-  ui_confirm "Ouvrir le guide dans le navigateur ?" && open "$GUIDE_URL"
-  return 0
+    "1. Ouvre Orca depuis le dossier Applications." \
+    "2. Suis le guide, étape par étape : $GUIDE_URL"
+  if [ "$DRY_RUN" != 1 ] && is_mac && ui_confirm "Ouvrir le guide dans le navigateur ?"; then open "$GUIDE_URL"; fi
+  [ -z "$FAILED_STEPS" ]
 }
 
 main() {
-  : >"$LOG_FILE" 2>/dev/null || LOG_FILE=/dev/null
+  cd "$HOME" || exit 1
   load_paths
   if [ "$MODE" = check ]; then ui_banner "Bilan de ton environnement IA" "$KIT_DIR"; doctor; exit $?; fi
+  if [ "$DRY_RUN" != 1 ]; then
+    printf '\n=== %s ===\n' "$(date)" >>"$LOG_FILE" 2>/dev/null || LOG_FILE=/dev/null
+  fi
   ui_banner "Ton environnement IA" "Orca, Claude Code, GitHub et les bons skills, en une fois."
   ui_info "Vérifications avant de commencer"
   preflight || exit 1
@@ -86,5 +87,7 @@ main() {
   run_steps
   finish
 }
+
+trap 'printf "\n"; ui_warn "Installation interrompue. Relance « mon-env-ia » pour reprendre."; exit 130' INT
 
 main

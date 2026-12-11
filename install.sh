@@ -17,12 +17,16 @@ fi
 if [ -n "$here" ] && [ -f "$here/setup.sh" ]; then
   DEST="$here"
 else
+  cd "$HOME" # au cas où la commande est lancée depuis l'ancien dossier du kit
   printf '\n  Téléchargement du kit dans %s…\n' "$DEST"
   tmp="$(mktemp -d)"
   curl -fsSL "https://github.com/$REPO/archive/refs/heads/$BRANCH.tar.gz" \
     | tar -xz -C "$tmp" --strip-components=1
-  rm -rf "$DEST"
+  # Remplacement en deux temps : l'ancien kit reste utilisable jusqu'au dernier moment.
+  rm -rf "$DEST.old"
+  if [ -d "$DEST" ]; then mv "$DEST" "$DEST.old"; fi
   mv "$tmp" "$DEST"
+  rm -rf "$DEST.old"
 fi
 
 # Avec "curl | bash", l'entrée standard est le script lui-même :

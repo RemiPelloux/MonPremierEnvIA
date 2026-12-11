@@ -77,6 +77,8 @@ ui_task() { # titre, commande...
     "$@" >>"$LOG_FILE" 2>&1 || status=$?
   fi
   if [ "$status" = 0 ]; then ui_ok "$title"; return 0; fi
+  # Ctrl-C pendant un spinner gum : on arrête tout plutôt que de passer à la suite.
+  [ "$status" = 130 ] && kill -INT $$
   ui_err "$title (code $status)"
   ui_info "Fin du journal ($LOG_FILE) :"
   tail -n 15 "$LOG_FILE" | sed 's/^/      /'
