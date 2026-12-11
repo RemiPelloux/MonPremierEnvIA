@@ -25,7 +25,12 @@ write_managed_block() { # fichier cible, fichier source du bloc
   local target="$1" block="$2" tmp starts ends
   starts="$(grep -cxF "$MARK_START" "$target" 2>/dev/null)"
   ends="$(grep -cxF "$MARK_END" "$target" 2>/dev/null)"
-  if [ "${starts:-0}" != "${ends:-0}" ] || [ "${starts:-0}" -gt 1 ]; then
+  local order=ok
+  if [ "${starts:-0}" = 1 ] && [ "${ends:-0}" = 1 ] &&
+    [ "$(grep -nxF "$MARK_START" "$target" | cut -d: -f1)" -gt "$(grep -nxF "$MARK_END" "$target" | cut -d: -f1)" ]; then
+    order=bad # fin avant début : l'awk ci-dessous effacerait la fin du fichier
+  fi
+  if [ "${starts:-0}" != "${ends:-0}" ] || [ "${starts:-0}" -gt 1 ] || [ "$order" = bad ]; then
     ui_err "Les marqueurs mon-env-ia de $target sont abîmés : fichier laissé tel quel."
     ui_info "Supprime le bloc entre « $MARK_START » et « $MARK_END » à la main, puis relance."
     return 1

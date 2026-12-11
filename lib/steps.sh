@@ -23,7 +23,9 @@ append_once() { # fichier, ligne : ajoute la ligne si elle n'y est pas déjà
 # Les nouveaux terminaux (zsh) doivent trouver brew et ~/.local/bin, pas seulement ce script.
 wire_shell() {
   local b; b="$(brew_bin)"
+  # .zprofile pour les terminaux de connexion, .zshrc pour ceux qu'ouvrent les applis comme Orca.
   [ -n "$b" ] && append_once "$HOME/.zprofile" "eval \"\$($b shellenv)\""
+  [ -n "$b" ] && append_once "$HOME/.zshrc" "eval \"\$($b shellenv)\""
   append_once "$HOME/.zshrc" "export PATH=\"\$HOME/.local/bin:\$PATH\""
 }
 
@@ -99,7 +101,9 @@ ask_until() { # libellé, valeur par défaut, motif shell attendu → réponse v
 }
 
 step_git_identity() {
-  ui_task "Branche par défaut : main" git config --global init.defaultBranch main
+  if [ -z "$(git config --global init.defaultBranch 2>/dev/null)" ]; then
+    ui_task "Branche par défaut : main" git config --global init.defaultBranch main
+  fi
   local name email
   name="$(git config --global user.name 2>/dev/null)"
   email="$(git config --global user.email 2>/dev/null)"

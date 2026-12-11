@@ -25,6 +25,8 @@ esac
 
 dir="$PROJECTS_DIR/$name"
 [ -e "$dir" ] && fail "$dir existe déjà."
+[ -n "$(git config --global user.email 2>/dev/null)" ] ||
+  fail "git ne connaît pas encore ton nom et ton e-mail : lance « mon-env-ia », puis recommence."
 
 mkdir -p "$dir"
 cd "$dir"

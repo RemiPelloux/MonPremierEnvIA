@@ -94,8 +94,10 @@ ui_confirm() { # question → 0 si oui
   [ "${ASSUME_YES:-0}" = 1 ] && return 0
   printf '\n'
   if has_gum; then
-    gum confirm --affirmative "Oui" --negative "Non" "$1"
-    return
+    local rc=0
+    gum confirm --affirmative "Oui" --negative "Non" "$1" || rc=$?
+    [ "$rc" = 130 ] && kill -INT $$ # gum avale Ctrl-C : on le transmet au script
+    return "$rc"
   fi
   local answer
   read -r -p "  ${C_BOLD}${1}${C_RESET} [O/n] " answer
@@ -105,8 +107,10 @@ ui_confirm() { # question → 0 si oui
 ui_input() { # libellé, valeur par défaut → écrit la réponse sur stdout
   if [ "${ASSUME_YES:-0}" = 1 ]; then printf '%s' "$2"; return; fi
   if has_gum; then
-    gum input --prompt "  ${1} › " --value "$2" --width 64
-    return
+    local rc=0
+    gum input --prompt "  ${1} › " --value "$2" --width 64 || rc=$?
+    [ "$rc" = 130 ] && kill -INT $$
+    return "$rc"
   fi
   local answer
   read -r -p "  ${1} [${2}] : " answer
