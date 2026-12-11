@@ -24,6 +24,13 @@ for f in install.sh setup.sh lib/*.sh bin/nouveau-projet tests/smoke.sh; do
   check "$f" "'$SH' -n '$f'"
 done
 
+# bash 3.2 de macOS lit « $titre… » comme la variable « titre… » : il faut ${titre}….
+if LC_ALL=C grep -nE '\$[A-Za-z_][A-Za-z0-9_]*[^ -~]' install.sh setup.sh lib/*.sh bin/nouveau-projet; then
+  fail "variable collée à un caractère non ASCII (écrire \${nom})"
+else
+  pass "pas de variable collée à un caractère non ASCII"
+fi
+
 echo "Simulation complète"
 ALLOW_NON_MAC=1 NO_GUM=1 LOG_FILE="$TMP/log" "$SH" setup.sh --dry-run --yes >/dev/null 2>&1
 check "identité git manquante : code de sortie non nul" "[ $? != 0 ]"
@@ -31,7 +38,7 @@ printf '[user]\n\tname = Marine\n\temail = marine@example.com\n' >"$GIT_CONFIG_G
 ALLOW_NON_MAC=1 NO_GUM=1 LOG_FILE="$TMP/log" "$SH" setup.sh --dry-run --yes >"$TMP/out" 2>&1
 code=$?
 sed -n '1,/Bilan/p' "$TMP/out" >"$TMP/steps"
-check "les 10 étapes s'affichent" "grep -q '\[10/10\]' '$TMP/steps'"
+check "les 10 étapes s'affichent" "grep -q 'Étape 10 sur 10' '$TMP/steps'"
 check "aucune étape en échec" "! grep -q '✗' '$TMP/steps'"
 check "pas d'erreur bash" "! grep -qE 'unbound variable|command not found|syntax error' '$TMP/out'"
 check "le bilan s'affiche" "grep -q 'Outils' '$TMP/out'"

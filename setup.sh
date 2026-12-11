@@ -58,32 +58,53 @@ run_steps() {
 }
 
 finish() {
-  ui_banner "Bilan" "Ce qui est en place sur ce Mac"
+  ui_heading "Bilan"
+  ui_info "Ce qui est en place sur ce Mac."
   doctor
-  if [ -n "$FAILED_STEPS" ]; then
-    ui_warn "Étapes à reprendre :"; printf '%b\n' "$FAILED_STEPS"
-    ui_info "Relance « mon-env-ia » une fois le problème réglé. Journal : $LOG_FILE"
+  local first=""
+  git_usable && first="$(git config --global user.name 2>/dev/null | cut -d' ' -f1)"
+  if [ -n "$FAILED_STEPS" ] || [ "$DOCTOR_MISSING" != 0 ]; then
+    local why="Il reste ${DOCTOR_MISSING} élément(s) en rouge dans le bilan."
+    [ -n "$FAILED_STEPS" ] && why="Étapes à reprendre :$(printf '%b' "$FAILED_STEPS")"
+    ui_card warn "Presque prêt" "$why" "" \
+      "Relance « mon-env-ia » une fois le problème réglé : ce qui est fait est gardé." \
+      "Le détail est dans ${LOG_FILE}."
+  else
+    ui_card ok "C'est prêt${first:+, $first} !" \
+      "1. Ouvre Orca depuis le dossier Applications." \
+      "2. Suis le parcours : ${GUIDE_URL}#/parcours/ouvrir-orca" \
+      "3. Une question ? Le chat en bas à droite du guide répond."
   fi
-  ui_note "Et maintenant :" \
-    "1. Ouvre Orca depuis le dossier Applications." \
-    "2. Suis le parcours, étape par étape : ${GUIDE_URL}#/parcours/ouvrir-orca" \
-    "   Une question ? Le chat en bas à droite du guide répond."
   if [ "$DRY_RUN" != 1 ] && is_mac && ui_confirm "Ouvrir le guide dans le navigateur ?"; then open "${GUIDE_URL}#/parcours/ouvrir-orca"; fi
   [ -z "$FAILED_STEPS" ]
+}
+
+check_only() {
+  ui_banner "Bilan de ton environnement IA" "Ce qui est en place sur ce Mac."
+  doctor
+  local missing=$?
+  if [ "$missing" = 0 ]; then ui_card ok "Tout est en place."
+  else ui_card warn "${missing} élément(s) à corriger" "Lance « mon-env-ia » pour réparer."; fi
+  exit "$missing"
 }
 
 main() {
   cd "$HOME" || exit 1
   load_paths
-  if [ "$MODE" = check ]; then ui_banner "Bilan de ton environnement IA" "$KIT_DIR"; doctor; exit $?; fi
+  if [ "$MODE" = check ]; then check_only; fi
   if [ "$DRY_RUN" != 1 ]; then
     printf '\n=== %s ===\n' "$(date)" >>"$LOG_FILE" 2>/dev/null || LOG_FILE=/dev/null
   fi
-  ui_banner "Ton environnement IA" "Orca, Claude Code, GitHub et les bons skills, en une fois."
-  ui_info "Vérifications avant de commencer"
+  ui_banner "Mon premier env IA" "Orca, Claude Code, GitHub et les bons skills, en une fois."
+  ui_heading "Ton Mac"
   preflight || exit 1
-  ui_note "L'installation prend 10 à 20 minutes selon ta connexion." \
-    "Elle peut être relancée sans risque : ce qui est déjà installé est gardé."
+  local titles IFS=$'\n'
+  titles="$(printf '%s\n' "$STEPS" | cut -d'|' -f2)"
+  # shellcheck disable=SC2086 # une ligne = une étape
+  ui_plan "Ce qui va être installé" $titles
+  IFS=$' \t\n'
+  ui_note "Compte 10 à 20 minutes selon ta connexion." \
+    "Tu peux relancer sans risque : ce qui est déjà installé est gardé."
   ui_confirm "On y va ?" || { ui_info "Rien n'a été modifié."; exit 0; }
   run_steps
   finish

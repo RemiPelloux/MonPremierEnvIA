@@ -125,11 +125,8 @@ check_accounts() {
 
 doctor() {
   DOCTOR_MISSING=0
-  ui_section 1 3 "Outils"; check_tools; check_new_shell
-  ui_section 2 3 "Claude"; check_claude_setup
-  ui_section 3 3 "Comptes"; check_accounts
-  printf '\n'
-  if [ "$DOCTOR_MISSING" = 0 ]; then ui_ok "Tout est en place."
-  else ui_warn "$DOCTOR_MISSING élément(s) à corriger : relance « mon-env-ia » pour réparer."; fi
+  ui_heading "Outils"; check_tools; check_new_shell
+  ui_heading "Claude"; check_claude_setup
+  ui_heading "Comptes"; check_accounts
   return "$DOCTOR_MISSING"
 }
