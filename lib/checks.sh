@@ -1,0 +1,106 @@
+# shellcheck shell=bash
+# Vérifications : avant l'installation (preflight) et bilan complet (doctor).
+
+version_ge() { # vrai si $1 >= $2 (versions du type 14.2.1)
+  local IFS=.
+  # shellcheck disable=SC2206 # découpage voulu sur les points, que des chiffres
+  local a=($1) b=($2) i x y
+  for i in 0 1 2; do
+    x=${a[$i]:-0}; y=${b[$i]:-0}
+    [ "$x" -gt "$y" ] && return 0
+    [ "$x" -lt "$y" ] && return 1
+  done
+  return 0
+}
+
+is_mac() { [ "$(uname -s)" = Darwin ]; }
+free_gb() { df -Pk "$HOME" | awk 'NR==2 { print int($4 / 1024 / 1024) }'; }
+
+preflight() {
+  local failed=0
+  if [ "$(id -u)" = 0 ]; then
+    ui_err "Lance l'installeur sans sudo : il demandera le mot de passe quand il en aura besoin."
+    return 1
+  fi
+  if is_mac; then
+    local v; v="$(sw_vers -productVersion)"
+    if version_ge "$v" "$MIN_MACOS"; then ui_ok "macOS $v"
+    else ui_err "macOS $v : Orca demande au moins $MIN_MACOS. Mets le Mac à jour d'abord."; failed=1; fi
+    ui_ok "Processeur $( [ "$(uname -m)" = arm64 ] && echo 'Apple Silicon' || echo 'Intel')"
+  elif [ "${ALLOW_NON_MAC:-0}" = 1 ]; then
+    ui_warn "Pas un Mac : mode test uniquement."
+  else
+    ui_err "Ce kit est fait pour macOS."; return 1
+  fi
+  local gb; gb="$(free_gb)"
+  if [ "$gb" -ge "$MIN_FREE_GB" ]; then ui_ok "$gb Go libres sur le disque"
+  else ui_err "Seulement $gb Go libres, il en faut $MIN_FREE_GB."; failed=1; fi
+  if curl -fsS --max-time 8 -o /dev/null https://github.com; then ui_ok "Connexion internet"
+  else ui_err "Pas d'accès à github.com : vérifie le Wi-Fi."; failed=1; fi
+  return "$failed"
+}
+
+# --- Bilan ---------------------------------------------------------------
+
+DOCTOR_MISSING=0
+
+doctor_line() { # ok(0/1), libellé, détail
+  if [ "$1" = 0 ]; then ui_ok "$2 ${C_DIM}$3${C_RESET}"
+  else ui_err "$2 ${C_DIM}$3${C_RESET}"; DOCTOR_MISSING=$((DOCTOR_MISSING + 1)); fi
+}
+
+check_cmd() { # commande, libellé
+  if command -v "$1" >/dev/null 2>&1; then
+    doctor_line 0 "$2" "$("$1" --version 2>/dev/null | head -n 1)"
+  else
+    doctor_line 1 "$2" "absent"
+  fi
+}
+
+check_tools() {
+  if is_mac; then
+    xcode-select -p >/dev/null 2>&1; doctor_line $? "Outils Xcode (ligne de commande)" ""
+    [ -d "$ORCA_APP" ]; doctor_line $? "Orca" "$ORCA_APP"
+  fi
+  check_cmd brew "Homebrew"
+  check_cmd gum "gum (affichage)"
+  check_cmd git "git"
+  check_cmd gh "GitHub CLI"
+  check_cmd node "Node.js"
+  check_cmd rg "ripgrep"
+  check_cmd jq "jq"
+  check_cmd claude "Claude Code"
+}
+
+check_claude_setup() {
+  local line name IFS=$'\n'
+  for line in $SKILLS; do
+    IFS=$' \t\n' # la liste est déjà découpée ; on rend IFS normal aux commandes appelées
+    name="$(echo "$line" | cut -d'|' -f2)"
+    [ -f "$CLAUDE_DIR/skills/$name/SKILL.md" ]; doctor_line $? "Skill $name" ""
+  done
+  [ -f "$CLAUDE_DIR/pelloux-guidelines.md" ]; doctor_line $? "Pelloux guidelines" "$CLAUDE_DIR/pelloux-guidelines.md"
+  grep -qF "$MARK_START" "$CLAUDE_DIR/CLAUDE.md" 2>/dev/null; doctor_line $? "Consignes Claude" "$CLAUDE_DIR/CLAUDE.md"
+  [ -x "$LOCAL_BIN/nouveau-projet" ]; doctor_line $? "Commande nouveau-projet" ""
+}
+
+check_accounts() {
+  local name; name="$(git config --global user.name 2>/dev/null)"
+  [ -n "$name" ]; doctor_line $? "Identité git" "$name"
+  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+    doctor_line 0 "Compte GitHub connecté" ""
+  else
+    doctor_line 1 "Compte GitHub connecté" "lance : gh auth login"
+  fi
+}
+
+doctor() {
+  DOCTOR_MISSING=0
+  ui_section 1 3 "Outils"; check_tools
+  ui_section 2 3 "Claude"; check_claude_setup
+  ui_section 3 3 "Comptes"; check_accounts
+  printf '\n'
+  if [ "$DOCTOR_MISSING" = 0 ]; then ui_ok "Tout est en place."
+  else ui_warn "$DOCTOR_MISSING élément(s) à corriger : relance « mon-env-ia » pour réparer."; fi
+  return "$DOCTOR_MISSING"
+}

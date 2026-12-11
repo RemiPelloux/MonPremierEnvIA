@@ -1,0 +1,56 @@
+/* Jauge de profondeur : chaque étape est un palier, l'orque suit la lecture,
+   le jaune marque ce qui est fait. */
+
+.gauge { padding-top: 4.5rem; }
+.gauge-inner { position: sticky; top: 1.5rem; }
+
+.gauge-status { font-family: var(--f-titre); font-weight: 500; margin: 0 0 1.25rem 2.8rem; color: var(--fond-marin); }
+.gauge-bar { display: none; }
+
+.gauge-list { list-style: none; margin: 0; padding: 0 0 0 2.8rem; position: relative; }
+.gauge-list li { margin: 0; position: relative; z-index: 1; }
+.gauge-list a {
+  display: grid; grid-template-columns: 1rem 3rem 1fr; align-items: center; gap: 0.6rem;
+  padding: 0.32rem 0; text-decoration: none; color: var(--fond-marin); font-size: 0.95rem;
+  line-height: 1.25;
+}
+.gauge-list a:hover { color: var(--abysse); }
+.gauge-list .m { font-family: var(--f-titre); font-variant-numeric: tabular-nums; text-align: right; }
+.gauge-list .tick {
+  width: 1rem; height: 1rem; border-radius: 50%;
+  background: var(--ecume); border: 2px solid var(--fond-marin);
+}
+.gauge-list li.is-done .tick { background: var(--balise); border-color: var(--abysse); }
+.gauge-list li.is-current a { color: var(--abysse); font-weight: 700; }
+.gauge-list li.is-current .tick { border-color: var(--abysse); border-width: 3px; }
+
+.rail, .rail-fill { position: absolute; width: 2px; border-radius: 1px; }
+.rail { left: calc(2.8rem + 0.5rem - 1px); top: 0; height: 0; background: var(--trait); }
+.rail-fill { left: 0; top: 0; height: 0; width: 4px; margin-left: -1px; background: var(--balise); transition: height 0.4s ease; }
+
+.marker {
+  position: absolute; left: 0; top: 0; width: 2.3rem; height: auto;
+  transform: translateY(var(--y, 0)); transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.reset {
+  margin: 1.5rem 0 0 2.8rem; background: none; border: 0; padding: 0;
+  color: var(--lagon); font: inherit; font-size: 0.9rem; text-decoration: underline; cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker, .rail-fill { transition: none; }
+}
+
+@media (max-width: 900px) {
+  .gauge { padding-top: 0; position: sticky; top: 0; z-index: 5; margin: 0 calc(-1 * clamp(1rem, 4vw, 3rem)); }
+  .gauge-inner { position: static; background: var(--ecume); border-bottom: 1px solid var(--trait); padding: 0.7rem clamp(1rem, 4vw, 3rem); }
+  .gauge-list, .rail, .marker, .reset { display: none; }
+  .gauge-status { margin: 0 0 0.45rem; font-size: 0.95rem; color: var(--abysse); }
+  .gauge-bar { display: block; height: 6px; background: var(--trait); border-radius: 3px; overflow: hidden; }
+  .gauge-bar span { display: block; height: 100%; width: 0; background: var(--balise); transition: width 0.4s ease; }
+}
+
+@media (max-width: 900px) {
+  html { scroll-padding-top: 5rem; } /* la barre collante ne cache pas les titres */
+}

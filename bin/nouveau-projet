@@ -1,0 +1,52 @@
+#!/bin/bash
+# Crée un projet prêt à l'emploi : dossier, dépôt git, dépôt GitHub privé, ajout dans Orca.
+#   nouveau-projet mon-site            dépôt GitHub privé
+#   nouveau-projet mon-site --public   dépôt GitHub public (nécessaire pour GitHub Pages gratuit)
+#   nouveau-projet mon-site --local    sans GitHub
+set -euo pipefail
+
+PROJECTS_DIR="${PROJECTS_DIR:-$HOME/orca/projects}"
+say()  { printf '  \033[38;5;79m✓\033[0m %s\n' "$*"; }
+fail() { printf '  \033[38;5;203m✗\033[0m %s\n' "$*" >&2; exit 1; }
+
+name="${1:-}"
+visibility="--private"
+case "${2:-}" in
+  --public) visibility="--public" ;;
+  --local) visibility="" ;;
+  "") ;;
+  *) fail "Option inconnue : $2 (--public ou --local)" ;;
+esac
+
+[ -n "$name" ] || { sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+case "$name" in
+  *[!a-z0-9-]*|-*) fail "Nom invalide : minuscules, chiffres et tirets seulement (ex. mon-site)." ;;
+esac
+
+dir="$PROJECTS_DIR/$name"
+[ -e "$dir" ] && fail "$dir existe déjà."
+
+mkdir -p "$dir"
+cd "$dir"
+git init -q -b main
+printf '# %s\n\nÀ quoi sert ce projet, en une phrase.\n' "$name" >README.md
+printf '.DS_Store\nnode_modules/\n.env\n' >.gitignore
+git add README.md .gitignore
+git commit -q -m "chore: initial commit"
+say "Projet créé dans $dir"
+
+if [ -n "$visibility" ]; then
+  if gh auth status >/dev/null 2>&1; then
+    gh repo create "$name" "$visibility" --source . --remote origin --push >/dev/null
+    say "Dépôt GitHub créé : $(gh repo view --json url -q .url)"
+  else
+    printf '  ! GitHub non connecté : lance « gh auth login », puis dans ce dossier :\n'
+    printf '    gh repo create %s %s --source . --remote origin --push\n' "$name" "$visibility"
+  fi
+fi
+
+if command -v orca >/dev/null 2>&1 && orca repo add --path "$dir" --json >/dev/null 2>&1; then
+  say "Ajouté dans Orca"
+else
+  printf '  ! Dans Orca : « Add Repo » dans la barre de gauche, puis choisis %s\n' "$dir"
+fi
