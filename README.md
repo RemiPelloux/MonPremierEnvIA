@@ -6,9 +6,15 @@ Ce dépôt fait tout ça en une commande, puis lui explique comment s'en servir.
 
 **Le guide :** https://remipelloux.github.io/MonPremierEnvIA/
 
-Le guide suit l'interface d'Orca, captures à l'appui : premier lancement, créer un projet, ouvrir Claude,
-lier GitHub, une tâche par worktree, voir le site, relire et publier. Le Terminal ne sert qu'une fois,
-pour l'installation. Chaque étape a sa liste « À faire », gardée dans le navigateur.
+Le guide a deux parties :
+
+- **Le parcours**, neuf étapes à suivre dans l'ordre, une par écran, avec des captures d'Orca et une
+  liste « À faire » par étape. La progression reste dans le navigateur, et l'accueil propose de
+  reprendre là où Marine s'est arrêtée.
+- **Le wiki**, une page par sujet (Orca, Claude Code, git et GitHub, son installation), avec une
+  recherche (<kbd>⌘K</kbd>).
+
+Un chat en bas à droite répond à ses questions à partir du guide entier.
 
 ## Installer
 
@@ -71,9 +77,39 @@ lib/claude.sh           skills, CLAUDE.md, commandes maison
 config/                 CLAUDE.md de Marine et Pelloux guidelines
 bin/nouveau-projet      créer un projet lié à GitHub et à Orca
 docs/                   le guide (GitHub Pages, HTML/CSS/JS sans build)
+docs/content/           les pages en Markdown : parcours/ et wiki/
+docs/js/                routeur, rendu Markdown, recherche, progression, chat
+docs/vendor/            marked (Markdown vers HTML, licence MIT)
 docs/img/               captures d'Orca (WebP)
-tests/smoke.sh          tests sans rien installer
+tools/chat-key.mjs      écrit la config du chat à partir de .env
+tests/smoke.sh          tests de l'installeur, sans rien installer
+tests/docs.mjs          vérifie les pages, liens et images du wiki
 ```
+
+## Écrire dans le wiki
+
+Chaque page est un fichier Markdown dans `docs/content/wiki/` (ou `parcours/`), lisible aussi
+directement sur GitHub. Pour en ajouter une, crée le fichier puis ajoute-la dans `docs/js/pages.js`.
+Ce que le site sait mettre en forme :
+
+- `![texte](../../img/capture.webp "légende")` : une capture qui s'agrandit au clic. Deux images à la
+  suite se placent côte à côte. Ajoute ses dimensions dans `IMAGE_SIZES`.
+- `> [!NOTE]`, `> [!TIP]`, `> [!WARNING]` : un encadré, comme sur GitHub.
+- ` ```sh ` : une commande avec un bouton Copier ; ` ```prompt ` : une phrase à dire à Claude.
+- `- [ ] …` : une case de la liste « À faire » (dans le parcours).
+- Un lien vers un autre `.md` devient un lien interne du site.
+
+`node tests/docs.mjs` vérifie que tout est relié.
+
+## Le chat
+
+Le chat appelle un modèle DeepSeek (`deepseek-flash`) par une API au format OpenAI, en lui donnant
+tout le guide comme connaissance. Le site étant statique, la clé est dans le code de la page :
+elle est brouillée pour échapper aux robots qui scannent GitHub, mais quelqu'un de motivé peut la
+retrouver. Garde une limite de dépense sur cette clé.
+
+Pour changer de clé ou de modèle : copie `.env.example` en `.env` (jamais commité), remplis-le, puis
+`node tools/chat-key.mjs` et commite `docs/js/chat-config.js`.
 
 ## Tester
 
@@ -81,5 +117,6 @@ tests/smoke.sh          tests sans rien installer
 bash tests/smoke.sh                             # syntaxe, simulation, bloc CLAUDE.md, nouveau-projet
 /bin/bash tests/smoke.sh                        # idem avec le bash 3.2 du Mac
 ALLOW_NON_MAC=1 ./setup.sh --dry-run --yes      # simulation complète hors Mac
+node tests/docs.mjs                             # le wiki : pages, liens, images
 python3 -m http.server -d docs 8000             # le guide en local
 ```

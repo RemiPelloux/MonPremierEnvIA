@@ -1,0 +1,81 @@
+/* Accueil : l'ouverture sombre, la carte de plongée des étapes, le wiki, l'aide-mémoire. */
+.home { max-width: 64rem; }
+.hero {
+  background: var(--abysse); color: var(--ecume); border-radius: 18px;
+  padding: clamp(var(--s6), 6vw, var(--s8)) clamp(var(--s5), 5vw, var(--s8));
+}
+.hero h1 { font-size: clamp(2.8rem, 8vw, 5.6rem); font-weight: 700; letter-spacing: -0.04em; line-height: 0.95; }
+.hero-lead { max-width: 40ch; font-size: 1.2rem; color: #c3d3d0; margin: var(--s5) 0 0; }
+.hero-cmd { background: #0a1f2b; margin-top: var(--s6); }
+.hero-cmd pre { font-size: clamp(0.8rem, 1.4vw, 1rem); padding: var(--s3) var(--s5) var(--s5); }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin: var(--s5) 0 0; color: #a9bdb9; font-size: 0.95rem; }
+.hero-done { font-size: 1.15rem; margin: var(--s6) 0 0; max-width: 46ch; }
+
+.resume {
+  display: grid; gap: var(--s3); margin-top: var(--s6); padding: var(--s5); max-width: 38rem;
+  border-radius: 14px; background: var(--abysse-2); border: 1px solid rgba(232, 239, 236, 0.14);
+  color: var(--ecume); text-decoration: none;
+}
+.resume:hover { border-color: var(--balise); color: var(--ecume); }
+.resume-label { font-size: 0.9rem; color: #a9bdb9; }
+.resume-title { font: 700 clamp(1.35rem, 2.6vw, 1.75rem)/1.2 var(--f-titre); }
+.resume-meter { display: flex; gap: 4px; }
+.resume-meter span { flex: 1; height: 6px; border-radius: 3px; background: rgba(232, 239, 236, 0.18); }
+.resume-meter .is-done { background: var(--balise); }
+.resume-meter .is-current { background: var(--ecume); }
+.resume-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); color: #a9bdb9; font-size: 0.95rem; }
+
+.home-section { margin-top: var(--s8); }
+.section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s2) var(--s5); }
+.section-head h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
+.section-head p { margin: 0; color: var(--fond-marin); max-width: 38ch; }
+
+/* La plongée : chaque étape pend un peu plus bas sous la surface. */
+.dive {
+  list-style: none; margin: var(--s6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: var(--s2); border-top: 2px solid var(--trait); --pas: 1.15rem;
+}
+.dive li { position: relative; padding-top: calc(var(--i) * var(--pas) + var(--s4)); }
+.dive a { display: flex; flex-direction: column; gap: var(--s1); text-decoration: none; color: var(--abysse); padding-right: var(--s1); }
+.dive-line {
+  position: absolute; left: 0.55rem; top: 0; width: 0; height: calc(var(--i) * var(--pas) + var(--s4));
+  border-left: 2px dotted var(--trait);
+}
+.dive-dot {
+  width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 2px solid var(--fond-marin); background: var(--surface);
+  display: grid; place-items: center; margin-bottom: var(--s2);
+}
+.dive .is-started .dive-dot { background: linear-gradient(90deg, var(--balise) 50%, var(--surface) 0); border-color: var(--abysse); }
+.dive .is-done .dive-dot { background: var(--balise); border-color: var(--abysse); }
+.dive .is-current .dive-dot { border: 0; background: none; width: 2.6rem; margin-left: -0.6rem; color: var(--abysse); }
+.dive-depth { font: 500 0.85rem var(--f-titre); color: var(--fond-marin); font-variant-numeric: tabular-nums; }
+.dive-title { font: 700 0.98rem/1.25 var(--f-titre); }
+.dive a:hover .dive-title { text-decoration: underline; text-underline-offset: 0.18em; }
+.dive-note { font-size: 0.84rem; color: var(--fond-marin); }
+.dive .is-done .dive-note { color: var(--abysse); font-weight: 700; }
+
+.wiki-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--s6) var(--s7); margin-top: var(--s5); }
+.wiki-group h2, .wiki-group h3 { font-size: 1.1rem; padding-bottom: var(--s2); border-bottom: 2px solid var(--abysse); margin: 0 !important; }
+.wiki-group ul { list-style: none; margin: 0 !important; padding: 0; }
+.wiki-group li { margin: 0 !important; border-bottom: 1px solid var(--trait-doux); }
+.wiki-group a { display: grid; gap: 0.1rem; padding: var(--s3) 0; text-decoration: none; color: var(--abysse); }
+.wiki-link-title { font-weight: 700; }
+.wiki-group a:hover .wiki-link-title { text-decoration: underline; text-underline-offset: 0.18em; color: var(--lagon); }
+.wiki-link-summary { font-size: 0.92rem; color: var(--fond-marin); line-height: 1.4; }
+.prose-wide { max-width: 64rem; }
+
+.memo { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0 var(--s7); margin: var(--s4) 0 0; }
+.memo div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); padding: var(--s3) 0; border-bottom: 1px solid var(--trait-doux); }
+.memo dt { white-space: nowrap; }
+.memo dd { margin: 0; text-align: right; color: var(--fond-marin); font-size: 0.95rem; }
+
+@media (max-width: 760px) {
+  .dive { grid-template-columns: minmax(0, 1fr); border-top: 0; gap: 0; }
+  .dive li { padding: 0; }
+  .dive a { display: grid; grid-template-columns: 2.6rem 3.2rem minmax(0, 1fr) auto; align-items: center; gap: var(--s2); padding: var(--s3) 0; border-bottom: 1px solid var(--trait-doux); }
+  .dive-line { display: none; }
+  .dive-dot { margin: 0 0 0 0.7rem; }
+  .dive .is-current .dive-dot { margin: 0; width: 2.4rem; }
+  .memo div { flex-direction: column; gap: var(--s1); }
+  .memo dd { text-align: left; }
+}
