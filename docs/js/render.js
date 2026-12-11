@@ -7,8 +7,10 @@ import { todoId, isChecked } from "./progress.js";
 const CALLOUTS = { NOTE: "À savoir", TIP: "Astuce", WARNING: "Attention", IMPORTANT: "Important" };
 
 export function renderMarkdown(md, { baseUrl, slug, untrusted } = {}) {
-  const root = document.createElement("div");
-  root.innerHTML = marked.parse(md);
+  // Un <template> est inerte : les images ne se chargent pas avant d'avoir leur bonne adresse.
+  const template = document.createElement("template");
+  template.innerHTML = marked.parse(md);
+  const root = template.content;
   if (untrusted) sanitize(root);
   fixLinks(root, baseUrl);
   addHeadingIds(root);
@@ -17,7 +19,9 @@ export function renderMarkdown(md, { baseUrl, slug, untrusted } = {}) {
   buildCodeBlocks(root);
   wrapTables(root);
   if (slug) buildTodos(root, slug);
-  return root;
+  const article = document.createElement("article");
+  article.append(root);
+  return article;
 }
 
 // Les liens entre fichiers .md (qui marchent aussi sur GitHub) deviennent des routes du site.
