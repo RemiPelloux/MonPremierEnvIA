@@ -65,9 +65,12 @@
 
 main { padding-bottom: calc(var(--s9) + var(--s4)); }
 
-@media (max-width: 640px) {
-  .chat-launcher { right: var(--s3); bottom: var(--s3); width: 3.5rem; height: 3.5rem; padding: 0; justify-content: center; }
+@media (max-width: 1240px) {
+  .chat-launcher { width: 3.5rem; height: 3.5rem; padding: 0; justify-content: center; }
   .chat-launcher span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+@media (max-width: 640px) {
+  .chat-launcher { right: var(--s3); bottom: var(--s3); }
   .chat-panel { inset: 0; width: auto; height: auto; border-radius: 0; border: 0; z-index: 45; }
   .chat-open .chat-launcher { display: none; }
 }

@@ -98,6 +98,12 @@ function buildCodeBlocks(root) {
 
 function wrapTables(root) {
   for (const table of root.querySelectorAll("table")) {
+    const heads = [...table.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+    if (heads.length > 2) {
+      for (const tr of table.querySelectorAll("tbody tr")) {
+        [...tr.children].forEach((td, i) => { if (i > 0 && heads[i]) td.dataset.label = heads[i]; });
+      }
+    }
     const wrap = document.createElement("div");
     wrap.className = "table-wrap";
     table.replaceWith(wrap);

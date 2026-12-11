@@ -27,6 +27,7 @@ async function route(first = false) {
   const r = parseHash();
   if (!r) return;
   closeDrawer();
+  for (const d of document.querySelectorAll("dialog[open]")) d.close();
   const key = r.page ? r.page.kind + "/" + r.page.slug : r.name;
   if (shown?.key !== key) {
     await show(r);

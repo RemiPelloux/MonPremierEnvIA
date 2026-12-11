@@ -124,6 +124,13 @@
 @media (max-width: 600px) {
   .pager { grid-template-columns: 1fr; }
   .pager-next { text-align: left; }
-  .prose td:first-child { white-space: normal; }
+  /* Sur téléphone, chaque ligne du tableau devient un petit bloc lisible. */
+  .prose table, .prose tbody, .prose tr, .prose td { display: block; width: 100%; }
+  .prose thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .prose tr { padding: var(--s3) 0; border-bottom: 1px solid var(--trait-doux); }
+  .prose td { padding: 0; border: 0; }
+  .prose td + td { margin-top: var(--s1); }
+  .prose td:first-child { font-weight: 700; color: var(--abysse); }
+  .prose td[data-label]::before { content: attr(data-label); display: block; margin-top: var(--s2); font: 700 0.8rem var(--f-titre); color: var(--fond-marin); }
 }
 .code-prompt code { font-family: inherit; font-size: 1em; }
