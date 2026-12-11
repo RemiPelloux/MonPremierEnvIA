@@ -61,8 +61,6 @@ finish() {
   ui_heading "Bilan"
   ui_info "Ce qui est en place sur ce Mac."
   doctor
-  local first=""
-  git_usable && first="$(git config --global user.name 2>/dev/null | cut -d' ' -f1)"
   if [ -n "$FAILED_STEPS" ] || [ "$DOCTOR_MISSING" != 0 ]; then
     local why="Il reste ${DOCTOR_MISSING} élément(s) en rouge dans le bilan."
     [ -n "$FAILED_STEPS" ] && why="Étapes à reprendre :$(printf '%b' "$FAILED_STEPS")"
@@ -70,7 +68,7 @@ finish() {
       "Relance « mon-env-ia » une fois le problème réglé : ce qui est fait est gardé." \
       "Le détail est dans ${LOG_FILE}."
   else
-    ui_card ok "C'est prêt${first:+, $first} !" \
+    ui_card ok "C'est prêt, petite rousse !" \
       "1. Ouvre Orca depuis le dossier Applications." \
       "2. Suis le parcours : ${GUIDE_URL}#/parcours/ouvrir-orca" \
       "3. Une question ? Le chat en bas à droite du guide répond."
