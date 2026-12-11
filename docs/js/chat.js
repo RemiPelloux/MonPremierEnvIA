@@ -137,7 +137,8 @@ function retry() {
 }
 
 async function answer() {
-  const out = bubble("bot", `<p class="chat-typing">Je cherche dans le guide…</p>`);
+  const out = bubble("bot", `<p class="chat-typing"><span>Je cherche dans le guide…</span>` +
+    `<span class="bulles" aria-hidden="true"><i></i><i></i><i></i></span></p>`);
   out.setAttribute("aria-busy", "true");
   controller = new AbortController();
   setBusy(true);
@@ -145,7 +146,7 @@ async function answer() {
   try {
     const text = await ask(history, el.currentPage(), {
       signal: controller.signal,
-      onThinking: () => { const t = out.querySelector(".chat-typing"); if (t) t.textContent = "Je réfléchis…"; },
+      onThinking: () => { const t = out.querySelector(".chat-typing span"); if (t) t.textContent = "Je réfléchis…"; },
       onText: (md) => {
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(() => { out.innerHTML = answerHTML(md); el.log.scrollTop = el.log.scrollHeight; });

@@ -1,11 +1,11 @@
 // Point d'entrée : routeur par adresse (#/parcours/…, #/wiki/…), barre latérale, recherche, chat.
-import { findPage } from "./pages.js";
+import { findPage, WIKI_PAGES } from "./pages.js";
 import { loadAll, loadPage, countTodos } from "./content.js";
 import { setTotal, setChecked } from "./progress.js";
 import { buildNav, updateNav } from "./nav.js";
 import { renderHome, renderStep, refreshStep, renderWiki, renderWikiIndex, renderNotFound } from "./views.js";
 import { buildIndex, wireSearch } from "./search.js";
-import { wireCopy, wireLightbox, wireDrawer } from "./ui.js";
+import { wireCopy, wireLightbox, wireDrawer, enter } from "./ui.js";
 import { initChat } from "./chat.js";
 
 const view = document.getElementById("view");
@@ -30,8 +30,10 @@ async function route(first = false) {
   for (const d of document.querySelectorAll("dialog[open]")) d.close();
   const key = r.page ? r.page.kind + "/" + r.page.slug : r.name;
   if (shown?.key !== key) {
+    const dir = direction(shown?.page, r.page);
     await show(r);
     shown = { key, page: r.page };
+    if (!first) enter(view.firstElementChild, dir);
     if (!first) view.querySelector("h1")?.focus({ preventScroll: true });
   }
   const target = r.anchor && document.getElementById(r.anchor);
@@ -40,8 +42,15 @@ async function route(first = false) {
   updateNav(location.hash);
 }
 
+// Vers l'étape ou la page suivante : 1 ; vers la précédente : -1 ; ailleurs : 0.
+function direction(from, to) {
+  if (!from || !to || from.kind !== to.kind) return 0;
+  const at = (p) => (p.kind === "parcours" ? p.index : WIKI_PAGES.findIndex((w) => w.slug === p.slug));
+  return Math.sign(at(to) - at(from));
+}
+
 async function show(r) {
-  if (r.name === "home") renderHome(view);
+  if (r.name === "home") renderHome(view, { arriving: true });
   else if (r.name === "wiki-index") renderWikiIndex(view);
   else if (r.name === "missing") renderNotFound(view);
   else {
@@ -59,7 +68,7 @@ function wireTodos() {
   });
   document.addEventListener("progress", () => {
     updateNav(location.hash);
-    if (shown?.page?.kind === "parcours") refreshStep(view, shown.page);
+    if (shown?.page?.kind === "parcours") refreshStep(view, shown.page, { celebrate: true });
     if (shown?.key === "home") renderHome(view);
   });
 }

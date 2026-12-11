@@ -40,8 +40,7 @@
 .chat-msg td, .chat-msg th { border-bottom: 1px solid var(--trait-doux); padding: var(--s1) var(--s2) var(--s1) 0; text-align: left; }
 .chat-user { align-self: flex-end; background: var(--abysse); color: var(--ecume); border-bottom-right-radius: 4px; white-space: pre-wrap; }
 .chat-bot { align-self: flex-start; background: var(--blanc); border: 1px solid var(--trait-doux); border-bottom-left-radius: 4px; }
-.chat-typing { color: var(--fond-marin); animation: pulse 1.4s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: 0.45; } }
+.chat-typing { color: var(--fond-marin); }
 .chat-error { border-color: var(--rouge); }
 .chat-retry { margin-top: var(--s2); border: 1.5px solid var(--abysse); background: none; border-radius: 8px; padding: var(--s1) var(--s3); font-weight: 700; cursor: pointer; }
 

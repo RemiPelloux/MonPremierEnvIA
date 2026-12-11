@@ -5,6 +5,7 @@ import { renderMarkdown } from "./render.js";
 import { stepProgress } from "./progress.js";
 import { esc } from "./nav.js";
 import { homeHTML, wikiGroupsHTML } from "./home.js";
+import { motionOK, bubbles, riseIn } from "./ui.js";
 
 const editLink = (page) =>
   `<p class="edit"><a href="https://github.com/${REPO}/edit/main/docs/content/${page.kind}/${page.slug}.md" target="_blank" rel="noopener">Modifier cette page sur GitHub</a></p>`;
@@ -13,8 +14,9 @@ const pagerLink = (page, rel, label) => page
   ? `<a class="pager-${rel}" href="#/${page.kind || "parcours"}/${page.slug}"><span class="pager-label">${label}</span><span class="pager-title">${esc(page.title)}</span></a>`
   : "<span></span>";
 
-export function renderHome(view) {
+export function renderHome(view, { arriving = false } = {}) {
   view.innerHTML = homeHTML();
+  if (arriving && motionOK()) view.querySelector(".home").classList.add("is-arriving");
 }
 
 export function renderStep(view, page, md) {
@@ -36,15 +38,17 @@ export function renderStep(view, page, md) {
   refreshStep(view, page);
 }
 
-export function refreshStep(view, page) {
+export function refreshStep(view, page, { celebrate = false } = {}) {
   const { done, total, complete } = stepProgress(page.slug);
   const todo = view.querySelector(".todo");
+  const justDone = celebrate && complete && todo && !todo.classList.contains("is-complete");
   if (todo) {
     todo.classList.toggle("is-complete", complete);
     todo.querySelector(".todo-count").textContent = complete ? "Fait" : `${done} sur ${total}`;
   }
   const banner = view.querySelector(".step-done");
   if (banner) banner.hidden = !complete;
+  if (justDone) { bubbles(todo); riseIn(banner); }
   view.querySelector(".pager-next")?.classList.toggle("is-ready", complete);
   for (const seg of view.querySelectorAll(".step-meter span")) {
     const p = stepProgress(seg.dataset.slug);

@@ -1,0 +1,91 @@
+/* Le mouvement, sous l'eau : ce qui arrive remonte doucement, ce qui avance glisse, ce qui est fini fait des bulles.
+   Un seul moment orchestré (la plongée de l'accueil) ; tout le reste répond à un geste de Marine. */
+:root {
+  --ease-eau: cubic-bezier(0.22, 0.8, 0.24, 1);    /* freine en arrivant, comme dans l'eau */
+  --ease-ressort: cubic-bezier(0.34, 1.56, 0.64, 1); /* petit rebond pour les confirmations */
+}
+
+/* La progression de la barre latérale se remplit au lieu de sauter. */
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+#nav-parcours li { transition: --p 0.6s var(--ease-eau); }
+#nav-parcours li.is-done .tick { animation: pop 0.35s var(--ease-ressort); }
+.nav-meter span { transition: width 0.6s var(--ease-eau); }
+
+/* Accueil : les étapes descendent l'une après l'autre, puis l'orque nage jusqu'à l'étape en cours. */
+.is-arriving .dive li { animation: descend 0.55s var(--ease-eau) both; animation-delay: calc(var(--i) * 70ms + 120ms); }
+.is-arriving .dive .dive-line { transform-origin: top; animation: fil 0.55s var(--ease-eau) both; animation-delay: inherit; }
+.dive .is-current .orca { animation: nage 4s ease-in-out infinite; }
+.is-arriving .dive .is-current .orca {
+  animation: arrivee 1s var(--ease-eau) both, nage 4s ease-in-out 1.9s infinite;
+  animation-delay: calc(var(--i) * 70ms + 650ms), calc(var(--i) * 70ms + 1650ms);
+}
+@keyframes descend { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes fil { from { transform: scaleY(0); } }
+@keyframes arrivee {
+  from { opacity: 0; transform: translate(-3.5rem, -1.6rem) rotate(-14deg); }
+  70% { opacity: 1; transform: translate(0.2rem, 0.1rem) rotate(5deg); }
+  to { transform: none; }
+}
+@keyframes nage { 50% { transform: translateY(2px) rotate(-3deg); } }
+
+/* Reprendre : la jauge se remplit à l'ouverture. */
+.is-arriving .resume-meter .is-done, .is-arriving .resume-meter .is-current { transform-origin: left; animation: jauge 0.7s var(--ease-eau) both 0.2s; }
+@keyframes jauge { from { transform: scaleX(0); } }
+
+/* Changement de page : glisse dans le sens du parcours (voir main.js), sans barre de défilement horizontale. */
+#view { overflow-x: clip; }
+
+/* Cocher : la coche rebondit, la case aussi. */
+.todo input::after { transition: transform 0.3s var(--ease-ressort); }
+.todo input:checked { animation: pop 0.3s var(--ease-ressort); }
+.todo input + span { transition: color 0.25s ease; }
+.todo { position: relative; transition: border-color 0.3s ease; }
+.step-meter span { transition: background-color 0.4s ease; }
+.pager a { transition: background-color 0.35s ease, border-color 0.2s ease, color 0.35s ease; }
+@keyframes pop { 40% { transform: scale(1.18); } }
+
+/* Étape terminée : des bulles remontent de la liste (créées par views.js). */
+.bulle {
+  position: absolute; bottom: 1rem; width: var(--t); height: var(--t); border-radius: 50%; pointer-events: none;
+  border: 2px solid var(--lagon); background: rgba(28, 106, 102, 0.1);
+}
+.bulle:nth-child(3n) { border-color: var(--abysse); background: var(--balise); }
+
+/* Boutons : un léger enfoncement au clic. */
+.btn, .chat-send, .chat-chip, .copy { transition: transform 0.12s ease, background-color 0.2s ease, color 0.2s ease; }
+.btn:active, .chat-send:active, .chat-chip:active, .copy:active { transform: scale(0.96); }
+.copy[data-done] { animation: pop 0.3s var(--ease-ressort); }
+
+/* Recherche et capture agrandie : arrivent du fond. */
+.search[open] { animation: remonte 0.22s var(--ease-eau); }
+.lightbox[open] { animation: zoom 0.28s var(--ease-eau); }
+.search[open]::backdrop, .lightbox[open]::backdrop { animation: voile 0.22s ease; }
+@keyframes remonte { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+@keyframes zoom { from { opacity: 0; transform: scale(0.94); } }
+@keyframes voile { from { opacity: 0; } }
+
+/* Menu mobile : le voile apparaît en fondu. */
+.scrim:not([hidden]) { animation: voile 0.25s ease; }
+
+/* Le chat : le panneau sort du bouton, les messages remontent, l'orque se tourne au survol. */
+.chat-panel:not([hidden]) { transform-origin: bottom right; animation: panneau 0.26s var(--ease-eau); }
+@keyframes panneau { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
+.chat-msg, .chat-chips { animation: message 0.3s var(--ease-eau) both; }
+@keyframes message { from { opacity: 0; transform: translateY(8px); } }
+.chat-launcher { transition: background-color 0.2s ease, transform 0.2s var(--ease-ressort); }
+.chat-launcher:active { transform: scale(0.95); }
+.chat-launcher .orca { transition: transform 0.35s var(--ease-ressort); }
+.chat-launcher:hover .orca { transform: translateX(3px) rotate(-10deg); }
+
+/* « Je cherche… » : trois bulles remontent à la suite. */
+.chat-typing { animation: none; display: flex; align-items: center; gap: var(--s2); }
+.bulles { display: inline-flex; gap: 3px; height: 0.9rem; align-items: flex-end; }
+.bulles i { width: 0.4rem; height: 0.4rem; border-radius: 50%; border: 1.5px solid var(--lagon); animation: bulle 1.4s ease-in-out infinite; }
+.bulles i:nth-child(2) { animation-delay: 0.2s; }
+.bulles i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bulle { 0%, 100% { transform: translateY(0); opacity: 0.35; } 50% { transform: translateY(-0.45rem); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-iteration-count: 1 !important; }
+  #nav-parcours li { transition: none; }
+}
