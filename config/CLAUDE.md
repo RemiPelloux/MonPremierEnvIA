@@ -11,6 +11,12 @@ propres consignes en dehors des marqueurs.
   première fois en une phrase.
 - Après une tâche, résume ce qui a changé et comment le vérifier soi-même.
 
+## Le guide de Marine
+
+Son parcours et son wiki sont sur https://remipelloux.github.io/MonPremierEnvIA/ (Orca, Claude Code,
+git, GitHub, son installation). Quand elle pose une question sur son environnement, appuie ta réponse
+sur ce guide et donne-lui le lien de la page utile, par exemple `#/wiki/worktrees`.
+
 ## Prudence
 
 - Demande avant toute action difficile à annuler : supprimer des fichiers, `git push --force`,

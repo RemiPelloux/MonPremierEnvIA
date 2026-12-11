@@ -66,8 +66,9 @@ finish() {
   fi
   ui_note "Et maintenant :" \
     "1. Ouvre Orca depuis le dossier Applications." \
-    "2. Suis le guide, étape par étape : $GUIDE_URL"
-  if [ "$DRY_RUN" != 1 ] && is_mac && ui_confirm "Ouvrir le guide dans le navigateur ?"; then open "$GUIDE_URL"; fi
+    "2. Suis le parcours, étape par étape : ${GUIDE_URL}#/parcours/ouvrir-orca" \
+    "   Une question ? Le chat en bas à droite du guide répond."
+  if [ "$DRY_RUN" != 1 ] && is_mac && ui_confirm "Ouvrir le guide dans le navigateur ?"; then open "${GUIDE_URL}#/parcours/ouvrir-orca"; fi
   [ -z "$FAILED_STEPS" ]
 }
 
