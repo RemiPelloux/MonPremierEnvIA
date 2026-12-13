@@ -79,7 +79,13 @@ check_cmd() { # commande, libellé
 check_tools() {
   if is_mac; then
     xcode-select -p >/dev/null 2>&1; doctor_line $? "Outils Xcode (ligne de commande)" ""
-    local app; app="$(orca_app)"; doctor_line $? "Orca" "$app"
+    local app min; app="$(orca_app)"
+    if [ -z "$app" ]; then doctor_line 1 "Orca" "absente"
+    else
+      min="$(orca_min "$app")"
+      if [ -z "$min" ] || version_ge "$(macos_version)" "$min"; then doctor_line 0 "Orca" "$app"
+      else doctor_line 1 "Orca" "demande macOS ${min} : relance « mon-env-ia »"; fi
+    fi
   fi
   check_cmd gum "gum (affichage)"
   if git_usable; then check_cmd git "git"; else doctor_line 1 "git" "outils Xcode manquants"; fi

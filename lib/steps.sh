@@ -86,8 +86,21 @@ macos_version() { # FAKE_MACOS : pour les tests
 }
 orca_latest_ok() { version_ge "$(macos_version)" "$ORCA_MIN_MACOS"; }
 
+orca_min() { # macOS minimum déclaré par une Orca.app (vide si illisible)
+  plutil -extract LSMinimumSystemVersion raw "$1/Contents/Info.plist" 2>/dev/null
+}
+
 step_orca() {
-  if orca_app >/dev/null; then ui_ok "Orca déjà là"; return 0; fi
+  local app min
+  if app="$(orca_app)"; then
+    min="$(orca_min "$app")"
+    if [ -z "$min" ] || version_ge "$(macos_version)" "$min"; then ui_ok "Orca déjà là"; return 0; fi
+    # Une Orca téléchargée à la main peut demander un macOS plus récent : elle ne s'ouvre pas.
+    ui_warn "L'Orca installée demande macOS ${min} : elle ne peut pas s'ouvrir sur macOS $(macos_version)."
+    ui_info "Je la remplace par Orca ${ORCA_LEGACY#v}, faite pour ton macOS."
+    fetch "Installation d'Orca" orca
+    return
+  fi
   if ! orca_latest_ok; then
     ui_note "Les dernières versions d'Orca demandent macOS ${ORCA_MIN_MACOS} ; ce Mac a macOS $(macos_version)." \
       "J'installe Orca ${ORCA_LEGACY#v}, la dernière version faite pour ton macOS." \
