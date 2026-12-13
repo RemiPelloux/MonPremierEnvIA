@@ -5,7 +5,9 @@ GUIDE_URL="https://remipelloux.github.io/MonPremierEnvIA/"
 KIT_INSTALLER="${MON_ENV_INSTALLER:-https://raw.githubusercontent.com/RemiPelloux/MonPremierEnvIA/main/install.sh}"
 KIT_HOME="${MON_ENV_DIR:-$HOME/.mon-env-ia}"   # la copie du kit installée par install.sh
 
-MIN_MACOS="13.4"          # minimum demandé par Orca
+MIN_MACOS="13.0"          # minimum de Claude Code
+ORCA_MIN_MACOS="13.4"     # minimum des versions d'Orca depuis novembre 2026
+ORCA_LEGACY="v1.4.251"    # dernière version d'Orca pour macOS 12 à 13.3 ; elle ne se met pas à jour au-delà
 MIN_FREE_GB=10
 MIN_NODE="22.20"         # minimum du CLI « skills »
 PROJECTS_DIR="${PROJECTS_DIR:-$HOME/orca/projects}"
@@ -14,10 +16,11 @@ CLAUDE_DIR="$HOME/.claude"
 LOG_FILE="${LOG_FILE:-$HOME/.mon-env-ia.log}"
 
 CLAUDE_INSTALLER="https://claude.ai/install.sh"
-BREW_INSTALLER="https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
-BREW_FORMULAS="git gh node ripgrep jq"
-ORCA_CASK="stablyai/orca/orca"   # le nom court "orca" est un autre logiciel
-ORCA_APP="/Applications/Orca.app"
+# Outils téléchargés chez leur éditeur par lib/fetch-tool.sh : nom|commande|libellé
+TOOLS="gh|gh|GitHub CLI
+node|node|Node.js
+ripgrep|rg|ripgrep
+jq|jq|jq"
 
 # Une ligne par skill : dépôt|nom|à quoi il sert
 SKILLS="blader/humanizer|humanizer|rend tes textes moins « écrits par une IA »

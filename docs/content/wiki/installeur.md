@@ -6,8 +6,7 @@ L'installeur a mis en place tout ton environnement. Voici ce qu'il contient et c
 
 | Outil | À quoi il sert |
 |---|---|
-| Homebrew | installe et met à jour les autres outils |
-| git | garde l'historique des projets |
+| git | garde l'historique des projets (fourni par les outils Xcode d'Apple) |
 | GitHub CLI (`gh`) | parle à GitHub depuis le terminal, Claude s'en sert pour toi |
 | Node.js | fait tourner beaucoup de sites et d'outils |
 | ripgrep, jq | aident Claude à chercher dans le code et à lire des données |
@@ -31,7 +30,9 @@ Plus : les [skills](skills.md), les [Pelloux guidelines](pelloux.md) et tes cons
 ## Mettre à jour
 
 - **Claude Code** se met à jour tout seul.
-- **Orca et les autres outils** : `brew upgrade` dans un terminal.
+- **Orca** se met à jour tout seul. Avec macOS 13.0 à 13.3, il reste sur sa dernière version compatible
+  jusqu'à la mise à jour de macOS (**Réglages Système → Général → Mise à jour de logiciels**).
+- **GitHub CLI, Node.js, ripgrep, jq** : rien à faire au quotidien. Ils sont dans `~/.local/bin`.
 - **Le kit** : relance `mon-env-ia`.
 
 ## Où sont les choses

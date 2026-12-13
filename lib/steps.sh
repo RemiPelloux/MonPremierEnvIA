@@ -1,15 +1,13 @@
 # shellcheck shell=bash
 # Étapes d'installation. Chacune peut être relancée : elle saute ce qui est déjà fait.
 
-brew_bin() {
-  if [ -x /opt/homebrew/bin/brew ]; then echo /opt/homebrew/bin/brew
-  elif [ -x /usr/local/bin/brew ]; then echo /usr/local/bin/brew
-  else command -v brew 2>/dev/null; fi
-}
-
-load_paths() { # rend brew et ~/.local/bin visibles dans cette session
-  local b; b="$(brew_bin)"
-  [ -n "$b" ] && eval "$("$b" shellenv)"
+# Homebrew n'est plus utilisé : il ne s'installe plus sur les Mac Intel et n'a plus de versions prêtes
+# pour macOS 13 et 14. S'il est déjà là, ses outils restent visibles.
+load_paths() { # rend ~/.local/bin (et Homebrew s'il est déjà là) visibles dans cette session
+  local b
+  for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [ -x "$b" ]; then eval "$("$b" shellenv)"; break; fi
+  done
   case ":$PATH:" in *":$LOCAL_BIN:"*) ;; *) PATH="$LOCAL_BIN:$PATH" ;; esac
   export PATH
 }
@@ -20,63 +18,82 @@ append_once() { # fichier, ligne : ajoute la ligne si elle n'y est pas déjà
   grep -qxF "$2" "$1" || printf '\n%s\n' "$2" >>"$1"
 }
 
-# Les nouveaux terminaux (zsh) doivent trouver brew et ~/.local/bin, pas seulement ce script.
+# Les nouveaux terminaux (zsh, Orca) doivent trouver ~/.local/bin, pas seulement ce script.
 wire_shell() {
-  local b; b="$(brew_bin)"
-  # .zprofile pour les terminaux de connexion, .zshrc pour ceux qu'ouvrent les applis comme Orca.
-  [ -n "$b" ] && append_once "$HOME/.zprofile" "eval \"\$($b shellenv)\""
-  [ -n "$b" ] && append_once "$HOME/.zshrc" "eval \"\$($b shellenv)\""
   append_once "$HOME/.zshrc" "export PATH=\"\$HOME/.local/bin:\$PATH\""
 }
 
-step_homebrew() {
-  if [ -n "$(brew_bin)" ]; then ui_ok "Homebrew déjà là"; load_paths; wire_shell; return 0; fi
-  ui_note "Homebrew installe les outils pour développeurs." \
-    "Ton mot de passe Mac va être demandé : en le tapant, rien ne s'affiche, c'est normal." \
-    "Appuie sur Entrée quand Homebrew le demande, puis patiente."
-  ui_interactive /bin/bash -c '/bin/bash -c "$(curl -fsSL "$0")"' "$BREW_INSTALLER"
-  load_paths
-  [ "${DRY_RUN:-0}" = 1 ] && return 0
-  # L'installeur peut échouer à la toute fin (brew update) alors que brew est bien là.
-  [ -n "$(brew_bin)" ] || { ui_err "Homebrew n'a pas pu s'installer."; return 1; }
-  wire_shell
-  ui_ok "Homebrew installé"
+fetch() { # libellé, outil : télécharge chez l'éditeur (lib/fetch-tool.sh)
+  ui_task "$1" /bin/bash "$KIT_DIR/lib/fetch-tool.sh" "$2"
+  local status=$?
+  hash -r
+  return "$status"
 }
 
-brew_has() { brew list "$@" >/dev/null 2>&1; }
-
 step_gum() {
-  brew_has --formula gum && { ui_ok "gum déjà là"; return 0; }
-  ui_task "Installation de gum (l'affichage de cet installeur)" brew install gum
+  wire_shell
+  command -v gum >/dev/null 2>&1 && { ui_ok "gum déjà là"; return 0; }
+  fetch "Installation de gum (l'affichage de cet installeur)" gum
+}
+
+# git vient des « outils de ligne de commande » d'Apple, installés par une fenêtre du système.
+step_xcode() {
+  if git_usable; then ui_ok "Outils Xcode déjà là ($(git --version 2>/dev/null))"; return 0; fi
+  ui_note "Apple fournit git avec ses outils pour développeurs." \
+    "Une fenêtre va s'ouvrir : clique sur « Installer », puis sur « Accepter »." \
+    "Compte 5 à 15 minutes. L'installeur attend la fin tout seul."
+  ui_interactive xcode-select --install >/dev/null 2>&1
+  [ "${DRY_RUN:-0}" = 1 ] && return 0
+  ui_task "Installation des outils Xcode (dans la fenêtre d'Apple)" \
+    /bin/bash -c 'i=0; until xcode-select -p >/dev/null 2>&1; do i=$((i + 1)); [ $i -gt 360 ] && exit 1; sleep 5; done'
+  git_usable && return 0
+  ui_err "Les outils Xcode ne sont pas encore là."
+  ui_info "Si la fenêtre a été fermée, tape « xcode-select --install », puis relance « mon-env-ia »."
+  return 1
 }
 
 node_ok() { # le CLI des skills demande Node $MIN_NODE ou plus
   command -v node >/dev/null 2>&1 && version_ge "$(node -p 'process.versions.node' 2>/dev/null)" "$MIN_NODE"
 }
 
-ensure_node() {
-  node_ok && return 0
-  ui_task "Mise à jour de Node.js" brew upgrade node
-  node_ok && return 0
-  ui_task "Node.js de Homebrew en priorité" brew link --overwrite node
-  node_ok && return 0
-  ui_err "Node.js $MIN_NODE ou plus est nécessaire (trouvé : $(node -v 2>/dev/null || echo aucun))."
-  return 1
-}
-
 step_cli_tools() {
-  local f failed=0
-  for f in $BREW_FORMULAS; do
-    if brew_has --formula "$f"; then ui_ok "$f déjà là"; continue; fi
-    ui_task "Installation de $f" brew install "$f" || failed=1
+  local line tool cmd label failed=0 IFS=$'\n'
+  for line in $TOOLS; do
+    IFS=$' \t\n' # la liste est déjà découpée ; on rend IFS normal aux commandes appelées
+    tool="${line%%|*}"; cmd="$(echo "$line" | cut -d'|' -f2)"; label="${line##*|}"
+    if [ "$tool" = node ] && command -v node >/dev/null 2>&1 && ! node_ok; then
+      fetch "Node.js trop ancien ($(node -v)) : nouvelle version" node || failed=1
+    elif command -v "$cmd" >/dev/null 2>&1; then
+      ui_ok "${label} déjà là"
+    else
+      fetch "Installation de ${label}" "$tool" || failed=1
+    fi
   done
-  [ "${DRY_RUN:-0}" = 1 ] || ensure_node || failed=1
+  [ "${DRY_RUN:-0}" = 1 ] || node_ok || { ui_err "Node.js ${MIN_NODE} ou plus est nécessaire."; failed=1; }
   return "$failed"
 }
 
+orca_app() { # chemin d'Orca.app s'il est installé
+  local a
+  for a in /Applications/Orca.app "$HOME/Applications/Orca.app"; do
+    [ -d "$a" ] && { echo "$a"; return 0; }
+  done
+  return 1
+}
+
+macos_version() { # FAKE_MACOS : pour les tests
+  if [ -n "${FAKE_MACOS:-}" ]; then echo "$FAKE_MACOS"; elif is_mac; then sw_vers -productVersion; else echo 99; fi
+}
+orca_latest_ok() { version_ge "$(macos_version)" "$ORCA_MIN_MACOS"; }
+
 step_orca() {
-  if [ -d "$ORCA_APP" ] || brew_has --cask "$ORCA_CASK"; then ui_ok "Orca déjà là"; return 0; fi
-  ui_task "Installation d'Orca" brew install --cask "$ORCA_CASK"
+  if orca_app >/dev/null; then ui_ok "Orca déjà là"; return 0; fi
+  if ! orca_latest_ok; then
+    ui_note "Les dernières versions d'Orca demandent macOS ${ORCA_MIN_MACOS} ; ce Mac a macOS $(macos_version)." \
+      "J'installe Orca ${ORCA_LEGACY#v}, la dernière version faite pour ton macOS." \
+      "Elle se mettra à jour toute seule quand macOS le sera."
+  fi
+  fetch "Installation d'Orca" orca
 }
 
 step_claude() {

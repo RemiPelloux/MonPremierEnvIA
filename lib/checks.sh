@@ -20,8 +20,7 @@ free_gb() { df -Pk "$HOME" | awk 'NR==2 { print int($4 / 1024 / 1024) }'; }
 git_usable() {
   is_mac || return 0
   xcode-select -p >/dev/null 2>&1 && return 0
-  local b; b="$(brew_bin)"
-  [ -n "$b" ] && [ -x "${b%/brew}/git" ]
+  [ -x /opt/homebrew/bin/git ] || [ -x /usr/local/bin/git ] # git d'un Homebrew déjà installé
 }
 
 preflight() {
@@ -32,11 +31,14 @@ preflight() {
   fi
   if is_mac; then
     local v; v="$(sw_vers -productVersion)"
-    if version_ge "$v" "$MIN_MACOS"; then ui_ok "macOS $v"
-    else ui_err "macOS $v : Orca demande au moins $MIN_MACOS. Mets le Mac à jour d'abord."; failed=1; fi
+    if ! version_ge "$v" "$MIN_MACOS"; then
+      ui_err "macOS ${v} : Claude Code demande au moins macOS ${MIN_MACOS}. Mets le Mac à jour d'abord."; failed=1
+    elif ! version_ge "$v" "$ORCA_MIN_MACOS"; then
+      ui_warn "macOS ${v} : Orca sera installé dans sa dernière version pour ce macOS (${ORCA_LEGACY#v})."
+    else ui_ok "macOS $v"; fi
     ui_ok "Processeur $( [ "$(uname -m)" = arm64 ] && echo 'Apple Silicon' || echo 'Intel')"
-    if [ -z "$(brew_bin)" ] && ! id -Gn | grep -qw admin; then
-      ui_err "Ton compte Mac n'est pas administrateur : Homebrew en a besoin."
+    if ! git_usable && ! id -Gn | grep -qw admin; then
+      ui_err "Ton compte Mac n'est pas administrateur : les outils Xcode d'Apple en ont besoin."
       ui_info "Réglages Système → Utilisateurs et groupes : demande à un admin de cocher « administrateur »."
       failed=1
     fi
@@ -77,9 +79,8 @@ check_cmd() { # commande, libellé
 check_tools() {
   if is_mac; then
     xcode-select -p >/dev/null 2>&1; doctor_line $? "Outils Xcode (ligne de commande)" ""
-    [ -d "$ORCA_APP" ]; doctor_line $? "Orca" "$ORCA_APP"
+    local app; app="$(orca_app)"; doctor_line $? "Orca" "$app"
   fi
-  check_cmd brew "Homebrew"
   check_cmd gum "gum (affichage)"
   if git_usable; then check_cmd git "git"; else doctor_line 1 "git" "outils Xcode manquants"; fi
   check_cmd gh "GitHub CLI"
@@ -105,7 +106,7 @@ check_claude_setup() {
 check_new_shell() {
   is_mac && command -v zsh >/dev/null 2>&1 || return 0
   local missing
-  missing="$(zsh -lic 'for c in brew git gh node claude; do command -v $c >/dev/null || printf "%s " $c; done' </dev/null 2>/dev/null)"
+  missing="$(zsh -lic 'for c in git gh node claude; do command -v $c >/dev/null || printf "%s " $c; done' </dev/null 2>/dev/null)"
   [ -z "$missing" ]; doctor_line $? "Commandes visibles dans un nouveau terminal" "${missing:+manquantes : $missing}"
 }
 

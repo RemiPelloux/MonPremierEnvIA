@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Affichage du terminal. Utilise gum (charmbracelet) dès qu'il est installé,
-# sinon de simples couleurs ANSI : l'installeur marche aussi avant Homebrew.
+# sinon de simples couleurs ANSI : l'installeur marche aussi avant d'avoir installé gum.
 #
 # Attention, bash 3.2 de macOS : une variable collée à un caractère accentué ou à « … »
 # se lit mal, le caractère est pris pour la fin du nom. Toujours écrire ${titre}….

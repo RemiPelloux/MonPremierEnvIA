@@ -5,7 +5,7 @@ du téléchargement.
 
 ## Avant de commencer
 
-- Un Mac sous macOS 13.4 ou plus récent, branché sur secteur.
+- Un Mac sous macOS 13 (Ventura) ou plus récent, branché sur secteur. Intel ou Apple Silicon, les deux marchent.
 - Un compte GitHub. Pas encore de compte ? Crée-le sur [github.com/signup](https://github.com/signup).
 - Un abonnement Claude Pro ou Max, pour te connecter à Claude Code.
 
@@ -21,15 +21,20 @@ du téléchargement.
 3. Réponds aux questions au fur et à mesure. Le reste se fait tout seul.
 
 > [!NOTE]
-> Ton mot de passe Mac est demandé une fois. Quand tu le tapes, rien ne s'affiche : c'est normal.
-> Tape-le en entier, puis Entrée.
+> Une fenêtre d'Apple propose d'installer des « outils de ligne de commande » : clique sur
+> **Installer**, puis **Accepter**. L'installeur attend la fin tout seul.
+
+> [!TIP]
+> Avec macOS 13.0 à 13.3, Orca s'installe dans sa dernière version faite pour ce macOS. Pour avoir
+> la toute dernière, mets macOS à jour (gratuit) : **Réglages Système → Général → Mise à jour de
+> logiciels**. Orca suivra tout seul.
 
 ## Ce qui va se passer
 
 L'installeur vérifie d'abord ton Mac : version de macOS, place libre, accès à internet. Ensuite il
 installe :
 
-- Homebrew, qui sert à installer les autres outils : git, GitHub CLI, Node.js ;
+- git, avec les outils d'Apple, puis GitHub CLI et Node.js, téléchargés chez leurs éditeurs ;
 - Orca et Claude Code ;
 - ton nom et ton e-mail pour git, puis la connexion à ton compte GitHub ;
 - les skills de Claude et les Pelloux guidelines.

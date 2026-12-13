@@ -35,8 +35,10 @@ Ensuite, ces commandes sont disponibles :
 
 ## Ce qui est installé
 
-- **Homebrew**, puis `git`, `gh`, `node`, `ripgrep`, `jq`, et `gum` pour l'affichage de l'installeur.
-- **Orca** (`brew install --cask stablyai/orca/orca`) et **Claude Code** (installeur officiel).
+- **git** par les outils Xcode d'Apple (`xcode-select --install`).
+- `gh`, `node`, `ripgrep`, `jq`, et `gum` pour l'affichage de l'installeur, téléchargés chez leurs
+  éditeurs dans `~/.local/bin` par `lib/fetch-tool.sh` (Node dans `~/.local/lib/node`).
+- **Orca** (son .dmg officiel, copié dans `/Applications`) et **Claude Code** (installeur officiel).
 - **Identité git** et connexion **GitHub** (`gh auth login`).
 - **Skills** de Claude, installés avec `npx skills add … -g -a claude-code` depuis leurs dépôts d'origine :
   `humanizer`, `design-taste-frontend` (anti AI slop), `impeccable`, `ui-ux-pro-max`,
@@ -48,14 +50,23 @@ Ensuite, ces commandes sont disponibles :
 ## Choix faits
 
 - **Relançable.** Chaque étape vérifie d'abord si le travail est déjà fait. Une étape qui échoue n'arrête
-  pas les suivantes, sauf Homebrew dont tout dépend. Le bilan final dit quoi reprendre, et le code de
+  pas les suivantes. Le bilan final dit quoi reprendre, et le code de
   sortie n'est pas nul s'il reste une étape en échec.
 - **Le bilan regarde un vrai nouveau terminal** (`zsh -lic`) : un outil installé mais absent du `PATH`
-  de Marine compte comme manquant. `.zprofile` et `.zshrc` sont complétés même si Homebrew était déjà là.
+  de Marine compte comme manquant. `~/.local/bin` est ajouté au `PATH` dans `.zshrc`.
 - **Journal** dans `~/.mon-env-ia.log`, complété à chaque lancement (jamais vidé par `--check`).
 - **Bash 3.2.** C'est celui de macOS : pas de tableaux associatifs ni de syntaxe récente. La CI tourne sur
   un runner macOS pour le vérifier.
-- **`gum` pour le TUI**, avec repli en couleurs ANSI tant que Homebrew n'est pas là.
+- **`gum` pour le TUI**, avec repli en couleurs ANSI tant qu'il n'est pas installé.
+- **Pas de Homebrew.** En décembre 2026, son installeur refuse les Mac Intel, et il n'a plus de versions
+  prêtes pour macOS 13 et 14 : tout se compilerait pendant des heures. Les éditeurs publient des binaires
+  pour macOS 13 et plus. Un Homebrew déjà présent reste utilisable, ses outils comptent comme installés.
+- **macOS 13.0 minimum** (celui de Claude Code). Sous macOS 14, `fetch-tool.sh` prend des versions
+  figées dont le binaire déclare `minos` 13.0 ou moins (jq 1.8 demande macOS 14). Orca demande macOS
+  13.4 depuis la 1.4.252 ; en dessous, c'est la 1.4.251 (minimum 12.0), dont la mise à jour automatique
+  s'arrête à la dernière version compatible. Ses terminaux passent alors par le repli prévu par Orca
+  sous macOS 13.5 ; seule la fonction Computer Use (macOS 14) manque. La CI installe ces versions sur un
+  vrai Mac et vérifie les minimums avec `otool` et `plutil`.
 - **Pas de `git clone` au démarrage** : sur un Mac neuf, `git` déclenche l'installation des outils Xcode.
   `install.sh` télécharge l'archive du dépôt avec `curl` dans `~/.mon-env-ia`. `mon-env-ia` repasse par
   `install.sh` à chaque lancement : un correctif publié arrive sans retaper la commande `curl`.
@@ -73,7 +84,8 @@ setup.sh                enchaîne les étapes, options --check / --dry-run / --y
 lib/config.sh           versions, listes d'outils et de skills
 lib/ui.sh               affichage (gum ou ANSI)
 lib/checks.sh           vérifications de départ et bilan
-lib/steps.sh            Homebrew, outils, Orca, Claude Code, git, GitHub
+lib/steps.sh            outils Xcode, outils, Orca, Claude Code, git, GitHub
+lib/fetch-tool.sh       télécharge un outil chez son éditeur (versions selon macOS et processeur)
 lib/claude.sh           skills, CLAUDE.md, commandes maison
 config/                 CLAUDE.md de Marine et Pelloux guidelines
 bin/nouveau-projet      créer un projet lié à GitHub et à Orca

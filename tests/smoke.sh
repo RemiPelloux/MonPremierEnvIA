@@ -50,6 +50,9 @@ check "aucune étape en échec" "! grep -q '✗' '$TMP/steps'"
 check "pas d'erreur bash" "! grep -qE 'unbound variable|command not found|syntax error' '$TMP/out'"
 check "le bilan s'affiche" "grep -q 'Outils' '$TMP/out'"
 check "code de sortie 0" "[ $code = 0 ]"
+FAKE_MACOS=13.1 ALLOW_NON_MAC=1 NO_GUM=1 LOG_FILE="$TMP/log" "$SH" setup.sh --dry-run --yes >"$TMP/out131" 2>&1
+check "macOS 13.1 : Orca ${ORCA_LEGACY:-1.4.251} annoncé, sans échec" "grep -q '1.4.251' '$TMP/out131' && ! sed -n '1,/Bilan/p' '$TMP/out131' | grep -q '✗'"
+check "macOS 13.1 : conseil de mise à jour de macOS à la fin" "grep -q 'Mise à jour de logiciels' '$TMP/out131'"
 check "--check ne touche pas au journal" "echo garde >'$TMP/log2'; LOG_FILE='$TMP/log2' ALLOW_NON_MAC=1 '$SH' setup.sh --check; grep -qx garde '$TMP/log2'"
 
 echo "Bloc géré dans CLAUDE.md"

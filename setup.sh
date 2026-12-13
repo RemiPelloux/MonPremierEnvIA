@@ -52,9 +52,9 @@ update_kit() {
 }
 update_kit "$@"
 
-STEPS="step_homebrew|Homebrew, le gestionnaire d'outils
-step_gum|L'affichage de l'installeur
-step_cli_tools|Outils de base : git, GitHub CLI, Node.js
+STEPS="step_gum|L'affichage de l'installeur
+step_xcode|Outils Xcode d'Apple, avec git
+step_cli_tools|Outils de base : GitHub CLI, Node.js
 step_orca|Orca, ton éditeur pour agents IA
 step_claude|Claude Code
 step_git_identity|Ton identité git
@@ -72,7 +72,6 @@ run_steps() {
     ui_section "$i" "$total" "$title"
     "$fn" && continue
     failed="$failed\n  - $title"
-    if [ "$fn" = step_homebrew ]; then ui_err "Sans Homebrew, la suite ne peut pas s'installer."; break; fi
   done
   FAILED_STEPS="$failed"
 }
@@ -93,12 +92,16 @@ finish() {
       "2. Suis le parcours : ${GUIDE_URL}#/parcours/ouvrir-orca" \
       "3. Une question ? Le chat en bas à droite du guide répond."
   fi
+  orca_latest_ok || ui_note "Ton Mac a macOS $(macos_version) : Orca reste en version ${ORCA_LEGACY#v} pour l'instant." \
+    "Pour la dernière version, mets macOS à jour (gratuit, 30 à 45 minutes) :" \
+    "Réglages Système → Général → Mise à jour de logiciels. Orca suivra tout seul."
   if [ "$DRY_RUN" != 1 ] && is_mac && ui_confirm "Ouvrir le guide dans le navigateur ?"; then open "${GUIDE_URL}#/parcours/ouvrir-orca"; fi
   [ -z "$FAILED_STEPS" ]
 }
 
 check_only() {
   ui_banner "Bilan de ton environnement IA" "Ce qui est en place sur ce Mac."
+  load_paths
   doctor
   local missing=$?
   if [ "$missing" = 0 ]; then ui_card ok "Tout est en place."
@@ -116,6 +119,7 @@ main() {
   ui_banner "Mon premier env IA" "Orca, Claude Code, GitHub et les bons skills, en une fois."
   ui_heading "Ton Mac"
   preflight || exit 1
+  load_paths
   local titles IFS=$'\n'
   titles="$(printf '%s\n' "$STEPS" | cut -d'|' -f2)"
   # shellcheck disable=SC2086 # une ligne = une étape
