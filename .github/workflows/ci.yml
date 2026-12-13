@@ -12,16 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Outils chez leurs éditeurs, en versions pour macOS 13.1 (sans Homebrew)
-        # Le runner est un vrai Mac : on installe pour de bon, puis on lit le macOS minimum de chaque binaire.
+        # Le runner est un vrai Mac : on installe pour de bon (chaque outil est lancé une fois),
+        # puis on lit le macOS minimum inscrit dans chaque binaire, Apple Silicon et Intel.
         run: |
           export LOCAL_BIN="$RUNNER_TEMP/bin"
           for t in gum gh ripgrep jq node; do FETCH_MACOS=13.1 /bin/bash lib/fetch-tool.sh "$t"; done
-          for c in gum gh rg jq node; do
-            min="$(otool -l "$(readlink "$LOCAL_BIN/$c" || echo "$LOCAL_BIN/$c")" | awk '/minos/ { print $2; exit } /LC_VERSION_MIN_MACOSX/ { f = 1 } f && /version/ { print $2; exit }')"
-            echo "$c : macOS $min minimum"
-            [ "$(printf '%s\n13.1\n' "$min" | sort -t. -k1,1n -k2,2n | tail -n 1)" = 13.1 ]
-          done
           echo "$LOCAL_BIN" >>"$GITHUB_PATH"
+          /bin/bash tests/macos13.sh
       - name: Orca pour macOS 13.1 (version figée, dans un dossier de test)
         run: |
           mkdir -p "$RUNNER_TEMP/apps"
@@ -57,4 +54,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: ShellCheck
-        run: shellcheck -S warning -e SC1091 install.sh setup.sh lib/*.sh bin/nouveau-projet tests/smoke.sh
+        run: shellcheck -S warning -e SC1091 install.sh setup.sh lib/*.sh bin/nouveau-projet tests/smoke.sh tests/macos13.sh
