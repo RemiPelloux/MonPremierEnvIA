@@ -61,12 +61,25 @@ Ensuite, ces commandes sont disponibles :
 - **Pas de Homebrew.** En décembre 2026, son installeur refuse les Mac Intel, et il n'a plus de versions
   prêtes pour macOS 13 et 14 : tout se compilerait pendant des heures. Les éditeurs publient des binaires
   pour macOS 13 et plus. Un Homebrew déjà présent reste utilisable, ses outils comptent comme installés.
-- **macOS 13.0 minimum** (celui de Claude Code). Sous macOS 14, `fetch-tool.sh` prend des versions
-  figées dont le binaire déclare `minos` 13.0 ou moins (jq 1.8 demande macOS 14). Orca demande macOS
-  13.4 depuis la 1.4.252 ; en dessous, c'est la 1.4.251 (minimum 12.0), dont la mise à jour automatique
-  s'arrête à la dernière version compatible. Ses terminaux passent alors par le repli prévu par Orca
-  sous macOS 13.5 ; seule la fonction Computer Use (macOS 14) manque. La CI installe ces versions sur un
-  vrai Mac et vérifie les minimums avec `otool` et `plutil`.
+- **Tout s'adapte au Mac** (`lib/mac.sh`). L'installeur lit le modèle, la puce et la version de macOS,
+  et choisit chaque version d'après eux. La puce se lit dans le matériel (`hw.optional.arm64`) : un
+  Terminal lancé sous Rosetta répond `x86_64` à `uname -m`, ce qui installerait les versions Intel.
+- **macOS 13.0 minimum** (celui de Claude Code).
+  - **Orca** est choisie en direct. Chaque version publie `latest-mac.yml` avec son macOS minimum, en
+    version Darwin. `fetch-tool.sh --pick orca` prend la plus récente qui s'ouvre sur ce Mac, par
+    dichotomie sur les versions publiées (7 lectures au plus).
+  - Exemple en décembre 2026 : la 1.4.310 demande macOS 13.4, donc macOS 13.1 reçoit la 1.4.251
+    (minimum 12.0). Sa mise à jour automatique s'arrête à la dernière version compatible.
+  - Sous macOS 13.5, les terminaux d'Orca passent par le repli prévu par Orca. Seule la fonction
+    Computer Use (macOS 14) manque.
+  - Si Orca relève encore son minimum, l'installeur suit sans modification. Sans réseau vers GitHub, il
+    retombe sur ce qu'on savait en décembre 2026 (`ORCA_MIN_MACOS`, `ORCA_LEGACY`).
+  - **Outils en ligne de commande.** Sous macOS 14, `fetch-tool.sh` prend des versions de secours dont
+    le binaire déclare `minos` 13.0 ou moins (jq 1.8 demande macOS 14). À partir de macOS 14, il prend
+    la dernière version. Si elle ne démarre pas, il installe la version de secours.
+  - Node 24 est installé à partir de macOS 13.5, Node 22 en dessous.
+  - La CI installe ces versions sur un vrai Mac et vérifie les minimums avec `tests/minos.py` et
+    `plutil`.
 - **Pas de `git clone` au démarrage** : sur un Mac neuf, `git` déclenche l'installation des outils Xcode.
   `install.sh` télécharge l'archive du dépôt avec `curl` dans `~/.mon-env-ia`. `mon-env-ia` repasse par
   `install.sh` à chaque lancement : un correctif publié arrive sans retaper la commande `curl`.
@@ -84,6 +97,7 @@ setup.sh                enchaîne les étapes, options --check / --dry-run / --y
 lib/config.sh           versions, listes d'outils et de skills
 lib/ui.sh               affichage (gum ou ANSI)
 lib/checks.sh           vérifications de départ et bilan
+lib/mac.sh              ce que l'installeur sait du Mac : puce, macOS, modèle
 lib/steps.sh            outils Xcode, outils, Orca, Claude Code, git, GitHub
 lib/fetch-tool.sh       télécharge un outil chez son éditeur (versions selon macOS et processeur)
 lib/claude.sh           skills, CLAUDE.md, commandes maison

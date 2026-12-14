@@ -6,8 +6,10 @@ KIT_INSTALLER="${MON_ENV_INSTALLER:-https://raw.githubusercontent.com/RemiPellou
 KIT_HOME="${MON_ENV_DIR:-$HOME/.mon-env-ia}"   # la copie du kit installée par install.sh
 
 MIN_MACOS="13.0"          # minimum de Claude Code
-ORCA_MIN_MACOS="13.4"     # minimum des versions d'Orca depuis novembre 2026
-ORCA_LEGACY="v1.4.251"    # dernière version d'Orca pour macOS 12 à 13.3 ; elle ne se met pas à jour au-delà
+# La version d'Orca est choisie en direct d'après le macOS du Mac (lib/fetch-tool.sh).
+# Ces deux valeurs ne servent que si GitHub ne répond pas : ce qu'on savait en décembre 2026.
+ORCA_MIN_MACOS="13.4"     # minimum des versions d'Orca depuis la 1.4.252
+ORCA_LEGACY="v1.4.251"    # dernière version d'Orca pour macOS 12 à 13.3
 MIN_FREE_GB=10
 MIN_NODE="22.20"         # minimum du CLI « skills »
 PROJECTS_DIR="${PROJECTS_DIR:-$HOME/orca/projects}"

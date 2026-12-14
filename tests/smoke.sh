@@ -17,7 +17,7 @@ check() { if eval "$2" >/dev/null 2>&1; then pass "$1"; else fail "$1"; fi; }
 export HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/xdg" GIT_CONFIG_GLOBAL="$TMP/gitconfig"
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 mkdir -p "$HOME/.claude" "$XDG_CONFIG_HOME"
-lib() { "$SH" -c ". lib/config.sh; . lib/ui.sh; . lib/checks.sh; . lib/steps.sh; . lib/claude.sh; KIT_DIR='$KIT'; $1"; }
+lib() { "$SH" -c ". lib/config.sh; . lib/mac.sh; . lib/ui.sh; . lib/checks.sh; . lib/steps.sh; . lib/claude.sh; KIT_DIR='$KIT'; $1"; }
 
 echo "Syntaxe ($("$SH" -c 'echo $BASH_VERSION'))"
 for f in install.sh setup.sh lib/*.sh bin/nouveau-projet tests/smoke.sh; do
@@ -60,6 +60,18 @@ if command -v plutil >/dev/null 2>&1; then
 fi
 check "Orca illisible ou à jour : gardée" "DRY_RUN=1 FAKE_MACOS=15.0 ALLOW_NON_MAC=1 NO_GUM=1 LOG_FILE='$TMP/log' lib 'step_orca' | grep -q 'Orca déjà là'"
 rm -rf "$HOME/Applications/Orca.app"
+
+echo "Adapté au Mac"
+check "Darwin → macOS (22.5 = 13.4, 21.0 = 12.0, 23.0 = 14.0, 25.0 = 26.0)" \
+  "[ \"\$(lib 'for d in 22.5.0 21.0.0 23.0.0 25.0.0; do darwin_to_macos \$d; done' | tr '\n' ' ')\" = '13.4 12.0 14.0 26.0 ' ]"
+check "Intel : versions x86_64" "FETCH_ARCH=x86_64 FETCH_MACOS=13.1 '$SH' lib/fetch-tool.sh --url gum | grep -q 'Darwin_x86_64'"
+check "puce Apple : versions arm64" "FETCH_ARCH=arm64 FETCH_MACOS=13.1 '$SH' lib/fetch-tool.sh --url gh | grep -q 'macOS_arm64'"
+check "macOS 13.1 : jq 1.7.1 (jq 1.8 demande macOS 14)" "FETCH_MACOS=13.1 '$SH' lib/fetch-tool.sh --url jq | grep -q 'jq-1.7.1'"
+check "macOS 13.1 : Node 22, macOS 15 : Node 24" "FETCH_MACOS=13.1 '$SH' lib/fetch-tool.sh --url node | grep -q latest-v22 && FETCH_MACOS=15.0 '$SH' lib/fetch-tool.sh --url node | grep -q latest-v24"
+# Orca : choix en direct chez Orca, d'après les minimums publiés par chaque version.
+check "macOS 13.1 : Orca la plus récente pour 13.1 (1.4.251)" "FETCH_MACOS=13.1 '$SH' lib/fetch-tool.sh --pick orca | grep -q '^v1.4.251 1.4.251 12.0 '"
+check "macOS 15 : dernière Orca" "FETCH_MACOS=15.0 '$SH' lib/fetch-tool.sh --pick orca | grep -q '^latest '"
+check "macOS 11 : aucune Orca, erreur claire" "! FETCH_MACOS=11.0 '$SH' lib/fetch-tool.sh --pick orca"
 check "--check ne touche pas au journal" "echo garde >'$TMP/log2'; LOG_FILE='$TMP/log2' ALLOW_NON_MAC=1 '$SH' setup.sh --check; grep -qx garde '$TMP/log2'"
 
 echo "Bloc géré dans CLAUDE.md"

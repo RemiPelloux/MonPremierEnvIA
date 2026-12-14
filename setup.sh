@@ -13,6 +13,7 @@ done
 KIT_DIR="$(cd -P "$(dirname "$src")" && pwd)"
 
 . "$KIT_DIR/lib/config.sh"
+. "$KIT_DIR/lib/mac.sh"
 . "$KIT_DIR/lib/ui.sh"
 . "$KIT_DIR/lib/checks.sh"
 . "$KIT_DIR/lib/steps.sh"
@@ -92,7 +93,7 @@ finish() {
       "2. Suis le parcours : ${GUIDE_URL}#/parcours/ouvrir-orca" \
       "3. Une question ? Le chat en bas à droite du guide répond."
   fi
-  orca_latest_ok || ui_note "Ton Mac a macOS $(macos_version) : Orca reste en version ${ORCA_LEGACY#v} pour l'instant." \
+  orca_held_back && ui_note "Ton Mac a macOS $(mac_os) : Orca reste en version $(echo "$ORCA_PICK" | cut -d' ' -f2) pour l'instant." \
     "Pour la dernière version, mets macOS à jour (gratuit, 30 à 45 minutes) :" \
     "Réglages Système → Général → Mise à jour de logiciels. Orca suivra tout seul."
   if [ "$DRY_RUN" != 1 ] && is_mac && ui_confirm "Ouvrir le guide dans le navigateur ?"; then open "${GUIDE_URL}#/parcours/ouvrir-orca"; fi

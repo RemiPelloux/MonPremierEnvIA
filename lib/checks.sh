@@ -30,13 +30,13 @@ preflight() {
     return 1
   fi
   if is_mac; then
-    local v; v="$(sw_vers -productVersion)"
+    local v name; v="$(mac_os)"; name="$(mac_os_name "$v")"
+    ui_ok "$(mac_summary)"
     if ! version_ge "$v" "$MIN_MACOS"; then
       ui_err "macOS ${v} : Claude Code demande au moins macOS ${MIN_MACOS}. Mets le Mac à jour d'abord."; failed=1
-    elif ! version_ge "$v" "$ORCA_MIN_MACOS"; then
-      ui_warn "macOS ${v} : Orca sera installé dans sa dernière version pour ce macOS (${ORCA_LEGACY#v})."
-    else ui_ok "macOS $v"; fi
-    ui_ok "Processeur $( [ "$(uname -m)" = arm64 ] && echo 'Apple Silicon' || echo 'Intel')"
+    else ui_ok "macOS ${v}${name:+ $name}"; fi
+    mac_rosetta && ui_info "Le Terminal tourne sous Rosetta : j'installe quand même les versions pour puce Apple."
+    ui_info "Chaque outil sera pris dans sa version pour ce Mac : $(mac_arch_label), macOS ${v}."
     if ! git_usable && ! id -Gn | grep -qw admin; then
       ui_err "Ton compte Mac n'est pas administrateur : les outils Xcode d'Apple en ont besoin."
       ui_info "Réglages Système → Utilisateurs et groupes : demande à un admin de cocher « administrateur »."
@@ -83,7 +83,7 @@ check_tools() {
     if [ -z "$app" ]; then doctor_line 1 "Orca" "absente"
     else
       min="$(orca_min "$app")"
-      if [ -z "$min" ] || version_ge "$(macos_version)" "$min"; then doctor_line 0 "Orca" "$app"
+      if [ -z "$min" ] || version_ge "$(mac_os)" "$min"; then doctor_line 0 "Orca" "$(orca_version "$app"), $app"
       else doctor_line 1 "Orca" "demande macOS ${min} : relance « mon-env-ia »"; fi
     fi
   fi

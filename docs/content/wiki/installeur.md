@@ -30,8 +30,8 @@ Plus : les [skills](skills.md), les [Pelloux guidelines](pelloux.md) et tes cons
 ## Mettre à jour
 
 - **Claude Code** se met à jour tout seul.
-- **Orca** se met à jour tout seul. Avec macOS 13.0 à 13.3, il reste sur sa dernière version compatible
-  jusqu'à la mise à jour de macOS (**Réglages Système → Général → Mise à jour de logiciels**).
+- **Orca** se met à jour tout seul. Si la dernière version demande un macOS plus récent que le tien, il
+  reste sur la plus récente qui s'ouvre sur ton Mac, jusqu'à la mise à jour de macOS (**Réglages Système → Général → Mise à jour de logiciels**).
 - **GitHub CLI, Node.js, ripgrep, jq** : rien à faire au quotidien. Ils sont dans `~/.local/bin`.
 - **Le kit** : relance `mon-env-ia`.
 

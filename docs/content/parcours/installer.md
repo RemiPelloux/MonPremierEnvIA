@@ -25,13 +25,15 @@ du téléchargement.
 > **Installer**, puis **Accepter**. L'installeur attend la fin tout seul.
 
 > [!TIP]
-> Avec macOS 13.0 à 13.3, Orca s'installe dans sa dernière version faite pour ce macOS. Pour avoir
-> la toute dernière, mets macOS à jour (gratuit) : **Réglages Système → Général → Mise à jour de
-> logiciels**. Orca suivra tout seul.
+> L'installeur regarde ton Mac : sa puce (Apple ou Intel) et sa version de macOS. Il installe la
+> version de chaque outil qui marche dessus. Si la toute dernière Orca demande un macOS plus récent
+> que le tien, il prend la plus récente qui s'ouvre chez toi. Pour avoir la dernière, mets macOS à
+> jour (gratuit) : **Réglages Système → Général → Mise à jour de logiciels**. Orca suivra tout seul.
 
 ## Ce qui va se passer
 
-L'installeur vérifie d'abord ton Mac : version de macOS, place libre, accès à internet. Ensuite il
+L'installeur vérifie d'abord ton Mac : modèle, puce, version de macOS, place libre, accès à
+internet. Ensuite il
 installe :
 
 - git, avec les outils d'Apple, puis GitHub CLI et Node.js, téléchargés chez leurs éditeurs ;

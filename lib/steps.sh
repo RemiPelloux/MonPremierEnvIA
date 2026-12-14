@@ -73,6 +73,8 @@ step_cli_tools() {
   return "$failed"
 }
 
+orca_version() { plutil -extract CFBundleShortVersionString raw "$1/Contents/Info.plist" 2>/dev/null || echo "version inconnue"; }
+
 orca_app() { # chemin d'Orca.app s'il est installé
   local a
   for a in /Applications/Orca.app "$HOME/Applications/Orca.app"; do
@@ -81,32 +83,42 @@ orca_app() { # chemin d'Orca.app s'il est installé
   return 1
 }
 
-macos_version() { # FAKE_MACOS : pour les tests
-  if [ -n "${FAKE_MACOS:-}" ]; then echo "$FAKE_MACOS"; elif is_mac; then sw_vers -productVersion; else echo 99; fi
-}
-orca_latest_ok() { version_ge "$(macos_version)" "$ORCA_MIN_MACOS"; }
-
 orca_min() { # macOS minimum déclaré par une Orca.app (vide si illisible)
   plutil -extract LSMinimumSystemVersion raw "$1/Contents/Info.plist" 2>/dev/null
 }
 
+# La version d'Orca se choisit en direct chez Orca, d'après le macOS de ce Mac (lib/fetch-tool.sh) :
+# « étiquette version minimum minimum-de-la-dernière », par exemple « v1.4.251 1.4.251 12.0 13.4 ».
+ORCA_PICK=""
+orca_pick() {
+  [ -n "$ORCA_PICK" ] || ORCA_PICK="$(/bin/bash "$KIT_DIR/lib/fetch-tool.sh" --pick orca 2>/dev/null)"
+  [ -n "$ORCA_PICK" ]
+}
+orca_held_back() { orca_pick && [ "${ORCA_PICK%% *}" != latest ]; } # la dernière Orca ne s'ouvre pas ici
+
 step_orca() {
-  local app min
+  local app min tag ver need latest_min label=Orca
+  ui_info "Je cherche la version d'Orca faite pour macOS $(mac_os)."
+  if ! orca_pick; then
+    ui_err "Aucune version d'Orca ne s'ouvre sur macOS $(mac_os)."
+    ui_info "Mets macOS à jour : Réglages Système → Général → Mise à jour de logiciels."
+    return 1
+  fi
+  read -r tag ver need latest_min <<<"$ORCA_PICK"
+  [ "$ver" = "?" ] || label="Orca ${ver}"
   if app="$(orca_app)"; then
     min="$(orca_min "$app")"
-    if [ -z "$min" ] || version_ge "$(macos_version)" "$min"; then ui_ok "Orca déjà là"; return 0; fi
+    if [ -z "$min" ] || version_ge "$(mac_os)" "$min"; then ui_ok "Orca déjà là ($(orca_version "$app"))"; return 0; fi
     # Une Orca téléchargée à la main peut demander un macOS plus récent : elle ne s'ouvre pas.
-    ui_warn "L'Orca installée demande macOS ${min} : elle ne peut pas s'ouvrir sur macOS $(macos_version)."
-    ui_info "Je la remplace par Orca ${ORCA_LEGACY#v}, faite pour ton macOS."
-    fetch "Installation d'Orca" orca
-    return
-  fi
-  if ! orca_latest_ok; then
-    ui_note "Les dernières versions d'Orca demandent macOS ${ORCA_MIN_MACOS} ; ce Mac a macOS $(macos_version)." \
-      "J'installe Orca ${ORCA_LEGACY#v}, la dernière version faite pour ton macOS." \
+    ui_warn "L'Orca installée demande macOS ${min} : elle ne peut pas s'ouvrir sur macOS $(mac_os)."
+    ui_info "Je la remplace par ${label}, faite pour ton macOS."
+  elif [ "$tag" != latest ]; then
+    ui_note "La dernière Orca demande macOS ${latest_min} ; ce Mac a macOS $(mac_os)." \
+      "J'installe ${label}, la plus récente qui s'ouvre sur ton Mac (macOS ${need} minimum)." \
       "Elle se mettra à jour toute seule quand macOS le sera."
   fi
-  fetch "Installation d'Orca" orca
+  export ORCA_TAG="$tag"
+  fetch "Installation de ${label}" orca
 }
 
 step_claude() {
